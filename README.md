@@ -6,6 +6,18 @@
 
 ---
 
+## 📦 下载
+
+| 渠道 | 链接 |
+| --- | --- |
+| **Release 页（推荐）** | https://github.com/3205793077/lionfirst/releases/tag/v1.0.0 |
+| APK 直链 | https://github.com/3205793077/lionfirst/releases/download/v1.0.0/study-hub-v1.0.0-arm64-v8a.apk |
+| 源码 zip | https://github.com/3205793077/lionfirst/archive/refs/heads/main.zip |
+
+APK 为 `com.zhixing.studyhub`，arm64-v8a，Android 7.0+，下载后传到手机点击安装（需允许「安装未知来源应用」）。
+
+> 国内网络访问 GitHub 慢的话，把上面的直链套一层镜像前缀即可，例如 `https://ghproxy.net/` + 直链。
+
 ## 功能
 
 | 模块 | 说明 |
