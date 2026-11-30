@@ -6,6 +6,9 @@
 #   REPO_URL="https://github.com/<user>/<repo>.git" GITHUB_TOKEN="<token>" \
 #     bash scripts/push-to-github.sh [branch]
 #
+# 强制覆盖远程（丢弃远程已有历史）：
+#   FORCE=1 REPO_URL=... GITHUB_TOKEN=... bash scripts/push-to-github.sh [branch]
+#
 # 说明：
 # - token 只临时写入 remote url，推送完成立刻还原，不会留在 .git/config 里
 # - 适合 fine-grained token（只勾这一个仓库的 Contents: Read and write）
@@ -56,7 +59,7 @@ if [[ "$CURRENT_BRANCH" != "$BRANCH" ]]; then
   git branch -M "$BRANCH"
 fi
 
-git push -u origin "$BRANCH"
+git push ${FORCE:+--force} -u origin "$BRANCH"
 
 echo
 echo "✅ 推送完成: $REPO_URL ($BRANCH)"
