@@ -1,0 +1,49 @@
+/**
+ * Gradle 国内镜像加速脚本
+ *
+ * 用法：
+ *   cd android && ./gradlew assembleRelease --init-script ../scripts/gradle-mirrors.init.gradle
+ *
+ * 作用：把阿里云镜像插到仓库列表最前面。Maven Central 直连在国内只有几 KB/s，
+ * 镜像则能到 100KB/s 以上。google() / mavenCentral() 仍作为兜底保留。
+ * 镜像里没有的 artifact（例如 react-android 只在 node_modules 本地仓库中）会自动回退。
+ */
+
+def MIRRORS = [
+    ['aliyunPlugin', 'https://maven.aliyun.com/repository/gradle-plugin'],
+    ['aliyunGoogle', 'https://maven.aliyun.com/repository/google'],
+    ['aliyunPublic', 'https://maven.aliyun.com/repository/public'],
+]
+
+def prependMirrors = { repos ->
+    if (repos == null) return
+    def names = MIRRORS.collect { it[0] }
+    if (repos.findAll { names.contains(it.name) }.size() == MIRRORS.size()) return
+    def created = MIRRORS.collect { m ->
+        repos.maven { r ->
+            r.name = m[0]
+            r.url = m[1]
+        }
+    }
+    // 倒序插入到最前，保证最终顺序与 MIRRORS 一致
+    created.reverse().each { r ->
+        repos.remove(r)
+        repos.add(0, r)
+    }
+}
+
+beforeSettings { settings ->
+    prependMirrors(settings.pluginManagement.repositories)
+    settings.pluginManagement.repositories.gradlePluginPortal()
+    settings.pluginManagement.repositories.google()
+    settings.pluginManagement.repositories.mavenCentral()
+}
+
+allprojects { proj ->
+    prependMirrors(proj.buildscript.repositories)
+    prependMirrors(proj.repositories)
+    proj.afterEvaluate {
+        prependMirrors(proj.repositories)
+        prependMirrors(proj.buildscript.repositories)
+    }
+}

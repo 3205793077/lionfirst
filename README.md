@@ -86,6 +86,21 @@ iOS 需要 macOS + Xcode：
 npx eas-cli@latest build --platform ios
 ```
 
+**国内网络加速**（可选）：Maven Central 直连通常只有几 KB/s，用仓库自带的 init 脚本把阿里云镜像插到最前面：
+
+```bash
+cd android && ./gradlew assembleRelease --init-script ../scripts/gradle-mirrors.init.gradle
+```
+
+Gradle 发行包本身下载慢的话，也可以手动从镜像放进 wrapper 缓存：
+
+```bash
+DIST=~/.gradle/wrapper/dists/gradle-<版本>-bin/<hash>
+curl -L -o $DIST/gradle-<版本>-bin.zip \
+  https://mirrors.cloud.tencent.com/gradle/gradle-<版本>-bin.zip
+cd $DIST && unzip -q gradle-<版本>-bin.zip && touch gradle-<版本>-bin.zip.ok
+```
+
 ### 方式三：直接导出 Web 版
 
 ```bash
