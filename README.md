@@ -101,6 +101,31 @@ curl -L -o $DIST/gradle-<版本>-bin.zip \
 cd $DIST && unzip -q gradle-<版本>-bin.zip && touch gradle-<版本>-bin.zip.ok
 ```
 
+### 方式二·补：内存受限的机器（2~4GB）怎么打
+
+RN 0.88 的 release 构建要现场编译 React Native 的原生 C++ 代码（Fabric 组件、TurboModule spec），内存不够会直接 OOM。仓库里备好了一整套调优参数，一条命令打包：
+
+```bash
+bash scripts/build-apk.sh
+```
+
+脚本会做三件事：
+
+1. 把 `scripts/android-low-memory.properties` 覆盖到 `android/gradle.properties`（原文件备份为 `gradle.properties.bak`）
+2. 只编 `arm64-v8a` 一个架构，关掉 R8 压缩
+3. 用 `--init-script ../scripts/gradle-mirrors.init.gradle` 挂上阿里云 Maven 镜像
+
+几个关键取舍，都是实测踩出来的：
+
+| 参数 | 为什么 |
+| --- | --- |
+| `kotlin.compiler.execution.strategy=in-process` | Kotlin 编译器跑进 Gradle 守护进程，不再单开一个 JVM。原来守护进程 1G + Kotlin 320m 两个进程抢内存，编译 `react-native-screens` 时一直在 GC 里打转，20 分钟没编完；换成 in-process 后几分钟就过了 |
+| `reactNativeArchitectures=arm64-v8a` | 原生 C++ 每多一个架构就多编一遍，耗时几乎翻倍 |
+| `android.enableMinifyInReleaseBuilds=false` | R8 很吃内存，小内存机器上容易直接 OOM |
+| `org.gradle.workers.max=1` + `parallel=false` | 别让 Gradle 同时开多个进程抢内存 |
+
+> **另外一个大坑：别在 NFS / 网络盘上构建。** Android 构建会频繁遍历产物目录做 `stat` 调用，在 NFS 上单次 `stat` 要 4~5 毫秒，成千上万次累积起来就是「假死」——Gradle 进程 CPU 占用为 0，日志半天不动。构建前把工程复制到本地磁盘（`npm ci` 装依赖比 `tar` 拷贝快一个数量级），或者把 `build/` 目录指到本地盘。
+
 ### 方式三：直接导出 Web 版
 
 ```bash
@@ -159,6 +184,18 @@ npm run export:web       # 导出 Web 静态产物到 dist/
 npm run export:android   # 导出 Android bundle（验证移动端可编译）
 npm run serve:dist       # 本地起静态服务器预览 dist/（含 SPA fallback）
 npm run shots            # Playwright 逐页截图 + 收集控制台错误
+npm run test:interaction # Playwright 交互回归（答题判分 / 打卡 / 持久化）
+npm run android:build    # 一键打 release APK（低内存友好，见上文）
+```
+
+直接用 shell 跑的辅助脚本：
+
+```bash
+bash scripts/build-apk.sh                 # 打包 release APK
+bash scripts/push-to-github.sh main       # 推送到 GitHub（token 只临时写入 remote）
+node scripts/check-syntax.mjs             # 内容文件语法体检
+node scripts/interaction-test.mjs         # 交互回归测试
+python3 scripts/make-icons.py             # 重新生成 App 图标
 ```
 
 ---
