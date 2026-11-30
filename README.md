@@ -1,0 +1,218 @@
+# 知行学习 · StudyHub
+
+一个跨学科的移动端学习 App —— **通识四门（经济 / 计算机 / 文学 / 英语）+ 考试三科（CPA / 初级会计 / 软考）**，把知识大纲、学习路径、每日计划和练习题库装进一个可以随时打开的 App。
+
+数据全部存在本机，**不需要注册、不联网、没有账号**，卸载即清空。
+
+---
+
+## 功能
+
+| 模块 | 说明 |
+| --- | --- |
+| 今日 | 计划第几天、连续打卡、今日任务清单、继续上次学习、学科进度、考试倒计时 |
+| 学科 | 7 个学科的知识大纲（章节 → 知识点 → 详解）、学习路径（阶段 + 里程碑 + 任务） |
+| 计划 | 4 周滚动计划，按天分派任务，可勾选打卡并记录学习时长 |
+| 题库 | 单选 / 多选 / 判断三种题型，逐题解析，错题本自动收集，可单独重练 |
+| 统计 | 掌握度、正确率、连续打卡、近 7 天学习时长柱状图、各科进度 |
+| 我的 | 每日目标、考试倒计时设置、数据导出与清空 |
+
+内容不只是一张目录：每个知识点都有**一句话核心 + 展开讲解 + 关键术语**，每个学科配一条**分阶段的学习路径**和一份**四周计划**。
+
+### 里面有什么
+
+| 学科 | 章节 | 知识点 | 题目 | 阶段 | 覆盖内容 |
+| --- | --- | --- | --- | --- | --- |
+| 📈 经济学 | 4 | 20 | 15 | 4 | 微观 · 宏观 · 货币金融 · 中国经济 |
+| 💻 计算机 | 5 | 35 | 18 | 4 | 体系结构 · 算法 · 操作系统 · 网络 · 数据库 |
+| 📖 文学 | 5 | 28 | 16 | 4 | 文学原理 · 中国文学史 · 世界文学史 · 鉴赏写作 |
+| 🔤 英语 | 5 | 32 | 18 | 4 | 语音 · 词汇 · 语法 · 阅读 · 写作翻译 |
+| 🧾 CPA | 6 | 40 | 20 | 4 | 会计 · 审计 · 财管 · 经济法 · 税法 · 战略 |
+| 🧮 初级会计 | 6 | 35 | 18 | 4 | 初级会计实务 · 经济法基础 |
+| 🛡️ 软考 | 6 | 37 | 20 | 4 | 信息系统 · 项目管理 · 法规标准 · 案例论文 |
+
+合计 **37 章 · 227 个知识点 · 125 道带解析的题 · 28 个学习阶段 · 7 套四周滚动计划**，全部离线可读。
+
+---
+
+## 快速开始
+
+```bash
+cd study-hub
+npm install
+
+npx expo start          # 启动开发服务器
+```
+
+**在手机上打开（推荐）**
+
+1. 手机安装 **Expo Go**（App Store / 应用商店搜 "Expo Go"）
+2. 确保手机和电脑在同一个 Wi-Fi
+3. 终端里按 `a` 扫码，或用 Expo Go 扫终端显示的二维码
+
+**在浏览器里预览**
+
+```bash
+npx expo start --web
+```
+
+Web 版和手机版是同一套代码，Web 端还能直接部署成静态站点。
+
+---
+
+## 打包成可安装的 App
+
+### 方式一：EAS 云端打包（无需本地装 Android Studio）
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile preview
+```
+
+产物是一个 `.apk`，传到手机上点击安装即可。首次构建需要 Expo 账号（免费），构建过程在云端完成。
+
+### 方式二：本地打包
+
+需要本机装好 Android Studio + JDK 17 + Android SDK：
+
+```bash
+npx expo prebuild --platform android
+cd android && ./gradlew assembleRelease
+```
+
+iOS 需要 macOS + Xcode：
+
+```bash
+npx eas-cli@latest build --platform ios
+```
+
+### 方式三：直接导出 Web 版
+
+```bash
+npx expo export --platform web
+```
+
+产物在 `dist/`，是纯静态文件，可以托管到任意静态服务器。
+
+Web 端采用 **SPA 模式**（`web.output: 'single'`），只有一个 `index.html`，所有路由由前端接管。因此部署时需要把未匹配的路径回退到 `index.html`：
+
+- Netlify：建 `public/_redirects`，写入 `/* /index.html 200`
+- Vercel：`vercel.json` 里加 `{"rewrites": [{"source": "/:path*", "destination": "/"}]}`
+- 本地预览：`npm run serve:dist`（自带 fallback）
+
+> 为什么用 SPA 而不是静态预渲染？React Native Web 与 `react-native-safe-area-context` 在服务端渲染与浏览器首次渲染之间存在结构差异，会触发 hydration 不匹配。移动端（Expo Go / APK）没有这个问题，也不受影响。
+
+---
+
+## 目录结构
+
+```
+src/
+  app/                        # expo-router 路由，每个文件即一个页面
+    (tabs)/                   # 底部导航五个 tab + 我的
+      index.tsx               #   今日
+      library.tsx             #   学科
+      plan.tsx                #   计划
+      practice.tsx            #   题库
+      stats.tsx               #   统计
+      settings.tsx            #   我的
+    subject/[id].tsx          # 学科详情（大纲 / 路径 / 题库 三个分段）
+    subject/[id]/outline.tsx  # 全量知识大纲
+    subject/[id]/path.tsx     # 学习路径时间线
+    point/[subjectId]/[pointId].tsx  # 知识点详解
+    quiz/[subjectId].tsx      # 答题页（含结果页）
+  components/ui.tsx           # 公共组件：Card / Chip / ProgressBar / Button ...
+  content/                    # 内容层，与 UI 完全解耦
+    types.ts                  #   数据模型（唯一契约）
+    index.ts                  #   学科注册表 + 查询函数
+    economics.ts computer.ts literature.ts english.ts
+    cpa.ts accounting.ts softExam.ts
+  store/progress.tsx          # AsyncStorage 状态层（进度 / 错题 / 打卡 / 设置）
+  lib/date.ts                 # 日期与计划推算
+  theme/                      # 颜色、间距、圆角、字号
+scripts/                      # 本地校验与预览脚本
+```
+
+---
+
+## 开发脚本
+
+```bash
+npm run typecheck        # TypeScript 全量类型检查
+npm run check:content    # 内容文件语法体检（解析器级）
+npm run export:web       # 导出 Web 静态产物到 dist/
+npm run export:android   # 导出 Android bundle（验证移动端可编译）
+npm run serve:dist       # 本地起静态服务器预览 dist/（含 SPA fallback）
+npm run shots            # Playwright 逐页截图 + 收集控制台错误
+```
+
+---
+
+## 新增一个学科
+
+内容层和 UI 层是解耦的，加一门课只需要三步：
+
+**1. 建 `src/content/mySubject.ts`**
+
+```ts
+import type { Subject } from './types';
+
+export const mySubject: Subject = {
+  id: 'mySubject',
+  name: '我的学科',
+  shortName: '我的',
+  emoji: '🎯',
+  category: 'general',
+  color: '#0EA5E9',
+  tagline: '一句话定位',
+  description: '学科介绍',
+  chapters: [
+    {
+      id: 'my-ch1',
+      title: '第一章',
+      goal: '本章目标',
+      points: [
+        {
+          id: 'my-ch1-p1',
+          title: '知识点',
+          summary: '一句话核心',
+          detail: '展开讲解',
+          keywords: ['术语'],
+          difficulty: 1,
+          minutes: 20,
+        },
+      ],
+    },
+  ],
+  path: [/* 阶段：id/title/durationWeeks/focus/chapterIds/milestone/tasks */],
+  plan: [/* 每周：week/theme/days[7] */],
+  questions: [/* 题目 */],
+};
+```
+
+**2. 在 `src/content/index.ts` 注册** —— import 它并加进 `subjects` 数组。
+
+**3. 完成。** 首页、学科库、计划、题库、统计会立刻出现这门课，不需要动任何 UI 代码。
+
+---
+
+## 数据存储
+
+- 全部数据存在 `AsyncStorage`（键名 `study-hub:progress:v1`）
+- 记录：已掌握知识点、已完成任务、答题成绩与错题、打卡日期、每日学习时长、设置项
+- 「我的 → 学习数据」里可以导出 JSON 摘要或一键清空
+- 不联网、不上传、无埋点
+
+---
+
+## 技术栈
+
+Expo SDK 58 · React Native 0.88 · React 19 · TypeScript（strict）· expo-router · AsyncStorage
+
+---
+
+## 已知限制
+
+- 计划按「首次打开 App 的日期」起算 4 周，第 5 周起会循环展示最后一周内容（可自行扩展 `plan` 周数）
+- 考试倒计时需要手动填写日期，没有内置日历选择器
+- 内容为编写时的知识快照，法规与考试大纲请以官方最新版本为准
