@@ -14,8 +14,8 @@ JDK_HOME="${JDK_HOME:-/opt/jdk}"
 ANDROID_HOME="${ANDROID_HOME:-/opt/android}"
 CMDLINE_VERSION="11076708"   # commandlinetools-linux-11076708_latest.zip
 NDK_VERSION="27.1.12297006"
-BUILD_TOOLS="36.0.0"
-PLATFORM="android-36"
+BUILD_TOOLS="37.0.0"
+PLATFORM="android-37.0"
 
 echo "==> 1/4 JDK 17 (Amazon Corretto)"
 if [ ! -x "$JDK_HOME/bin/javac" ]; then

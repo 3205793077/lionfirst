@@ -24,7 +24,12 @@ export GRADLE_USER_HOME="${GRADLE_USER_HOME:-/root/.gradle}"
 export NODE_OPTIONS="--max-old-space-size=1024"
 
 echo "==> 复制工程到本地盘 $BUILD_ROOT"
-rm -rf "$BUILD_ROOT"
+# 默认**不清空**目标目录 —— 保留上一次构建的中间产物，Gradle 能走增量，
+# 上一轮已经编完的 Java/Kotlin 与 CMake 配置都不用重来。
+# 想彻底重来时加 CLEAN=1。
+if [ "${CLEAN:-0}" = "1" ]; then
+  rm -rf "$BUILD_ROOT"
+fi
 mkdir -p "$BUILD_ROOT"
 tar -C "$SRC" -cf - \
   --exclude=./node_modules --exclude=./.git --exclude=./dist \
@@ -40,28 +45,28 @@ echo "==> 应用低内存构建参数"
 cp scripts/android-low-memory.properties android/gradle.properties
 echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
-echo "==> 预置 Gradle 发行包"
-# gradlew 自带的 Java 下载器在本机会被 TLS 掐断（SSLHandshakeException: Remote host terminated the handshake），
-# 而 curl 正常。所以先让 wrapper 建出缓存目录，再用 curl 把发行包放进去并打 .ok 标记。
+echo "==> 准备 Gradle 发行包"
+# 两个坑：
+# 1) gradlew 自带的 Java 下载器在本机会被 TLS 掐断（SSLHandshakeException），
+#    而 curl 正常 —— 所以直接用 curl 下载；
+# 2) wrapper 缓存放在 ~/.gradle，容器重启就没了 —— 所以不用 wrapper，
+#    改装一份独立的 Gradle 到 /opt/gradle，版本与 wrapper.properties 一致。
 GRADLE_VERSION="${GRADLE_VERSION:-9.4.1}"
 GRADLE_MIRROR="${GRADLE_MIRROR:-https://mirrors.cloud.tencent.com/gradle}"
-cd android
-./gradlew --version > /dev/null 2>&1 || true
-DIST_BASE="$GRADLE_USER_HOME/wrapper/dists/gradle-${GRADLE_VERSION}-bin"
-HASH_DIR="$(find "$DIST_BASE" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1)"
-if [ -n "$HASH_DIR" ]; then
-  ZIP="$HASH_DIR/gradle-${GRADLE_VERSION}-bin.zip"
-  if [ ! -f "$ZIP.ok" ]; then
-    echo "    从 $GRADLE_MIRROR 下载 gradle-${GRADLE_VERSION}-bin.zip"
-    curl -fsSL -o "$ZIP" "$GRADLE_MIRROR/gradle-${GRADLE_VERSION}-bin.zip"
-    touch "$ZIP.ok"
-  fi
-else
-  echo "    找不到 wrapper 缓存目录，跳过预置" >&2
+GRADLE_HOME="/opt/gradle/gradle-${GRADLE_VERSION}"
+if [ ! -x "$GRADLE_HOME/bin/gradle" ]; then
+  mkdir -p /opt/gradle
+  TMP_ZIP="/tmp/gradle-${GRADLE_VERSION}.zip"
+  echo "    从 $GRADLE_MIRROR 下载 gradle-${GRADLE_VERSION}-bin.zip"
+  curl -fsSL -o "$TMP_ZIP" "$GRADLE_MIRROR/gradle-${GRADLE_VERSION}-bin.zip"
+  unzip -q "$TMP_ZIP" -d /opt/gradle
+  rm -f "$TMP_ZIP"
 fi
+echo "    Gradle: $GRADLE_HOME"
 
 echo "==> 开始 assembleRelease"
-./gradlew assembleRelease --no-daemon --init-script ../scripts/gradle-mirrors.init.gradle
+cd android
+"$GRADLE_HOME/bin/gradle" assembleRelease --no-daemon --init-script ../scripts/gradle-mirrors.init.gradle
 
 APK="app/build/outputs/apk/release/app-release.apk"
 if [ ! -f "$APK" ]; then
