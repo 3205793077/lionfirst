@@ -1,0 +1,290 @@
+{
+  "packs": [
+    {
+      "id": "english-pack",
+      "title": "英语 · 基础练习包",
+      "subjectId": "english",
+      "questions": [
+        {
+          "id": "eng-q-stress",
+          "type": "single",
+          "question": "单词 development 的主重音位于：",
+          "options": [
+            "第一音节（de-）",
+            "第二音节（-vel-）",
+            "第三音节（-op-）",
+            "第四音节（-ment-）"
+          ],
+          "answer": "B",
+          "analysis": "development 读作 /dɪˈveləpmənt/，重音在第二音节；名词后缀 -ment 不承担重音。同源词 develop /dɪˈveləp/、developing /dɪˈveləpɪŋ/ 重音同样落在第二音节，故选 B；A、C、D 的重音位置均与实际发音不符。",
+          "difficulty": 2,
+          "source": "语音与重音"
+        },
+        {
+          "id": "eng-q-weak-read",
+          "type": "judge",
+          "question": "在正常语流中，情态动词 can 常弱读为 /kən/，重读时才读作 /kæn/。",
+          "answer": "true",
+          "analysis": "正确。情态动词位于非重读位置时通常弱读：can 读 /kən/、have 读 /həv/、would 读 /wəd/；只有在强调对比、提出请求或单独回答时才重读为 /kæn/、/hæv/。",
+          "difficulty": 2,
+          "source": "弱读规则"
+        },
+        {
+          "id": "eng-q-linking",
+          "type": "multi",
+          "question": "下列关于英语连读、弱读与失爆的说法，正确的有：",
+          "options": [
+            "pick it up 中三个词通常连读为 /ˌpɪ-kɪ-tʌp/",
+            "want to 常整体弱读为 /ˈwɒnə/",
+            "失爆指爆破音只做口型而不释放空气，如 /p/ 后接另一个爆破音",
+            "朗读时每个单词都必须清晰、完整、分开地念出",
+            "英语是音节等时语言，每个音节耗时相同"
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "analysis": "A、B、C 正确：辅音加元音要连读，功能词常被弱读，爆破音连用时前一个只做口型不释放。D 错，真实语流中词与词黏在一起，逐词清晰朗读反而不自然。E 错，英语是重音等时语言，以重读音节为节奏单位，各音节长短并不相同。",
+          "difficulty": 2,
+          "source": "连读弱读失爆"
+        },
+        {
+          "id": "eng-q-root-port",
+          "type": "single",
+          "question": "词根 port 的核心含义是：",
+          "options": [
+            "搬运、携带",
+            "说、讲述",
+            "看、观察",
+            "领导、引导"
+          ],
+          "answer": "A",
+          "analysis": "port 意为搬运、港口，由此构成 import（进口）、export（出口）、transport（运输）、portable（便携的）。说、讲述对应 dict 或 say；看、观察对应 spect；领导、引导对应 duc 与 duct。故选 A。",
+          "difficulty": 2,
+          "source": "词根词缀"
+        },
+        {
+          "id": "eng-q-collocation",
+          "type": "single",
+          "question": "下列搭配中，不符合英语习惯的一项是：",
+          "options": [
+            "make a decision 做出决定",
+            "conduct an experiment 开展一项实验",
+            "raise a question 提出一个问题",
+            "do a research 进行一项研究"
+          ],
+          "answer": "D",
+          "analysis": "research 作名词时是不可数名词，不能用 a 修饰，应说 do research、conduct research 或 carry out research。A、B、C 都是标准的动宾搭配，属于应整体记忆的语块。",
+          "difficulty": 2,
+          "source": "搭配与语块"
+        },
+        {
+          "id": "eng-q-issue",
+          "type": "judge",
+          "question": "issue 既可以作名词表示问题、议题，也可以作动词表示发布、发行。",
+          "answer": "true",
+          "analysis": "正确。issue 作名词指问题或议题，如 a major issue；作动词指发布、发行，如 the government issued new guidelines。判断义项要先看词性和句法位置，再看上下文。",
+          "difficulty": 1,
+          "source": "词性变化与一词多义"
+        },
+        {
+          "id": "eng-q-memory",
+          "type": "multi",
+          "question": "下列做法有助于长期记住学术词汇的有：",
+          "options": [
+            "把单词放进完整句子或语块中一起记",
+            "按 1 天、2 天、4 天、7 天的间隔重复复习",
+            "只背单词表上的中英对译",
+            "按词根词缀成组记忆词族",
+            "每天大量重复朗读同一份单词表"
+          ],
+          "answer": [
+            "A",
+            "B",
+            "D"
+          ],
+          "analysis": "A、B、D 有效：语境锚定提供提取线索，间隔重复契合遗忘曲线，词族成组能显著降低记忆量。C、E 效率低：孤立的中英对译缺少提取线索，机械重复不等于主动回忆，容易出现认识但用不出的情况。",
+          "difficulty": 2,
+          "source": "记忆方法与复习曲线"
+        },
+        {
+          "id": "eng-q-subjunctive",
+          "type": "single",
+          "question": "If the samples ___ stored at room temperature, their quality ___ have deteriorated significantly.",
+          "options": [
+            "were / would",
+            "had been / would",
+            "have been / would",
+            "were / should"
+          ],
+          "answer": "B",
+          "analysis": "与过去事实相反的虚拟条件句，从句用过去完成时 had been 表示过去的过去，主句用 would + have + 过去分词。选 A 时从句时态与主句不匹配，选 C 缺少与过去的时序关系，选 D 的 should 表示建议或义务，不表达虚拟语气。",
+          "difficulty": 3,
+          "source": "虚拟语气"
+        },
+        {
+          "id": "eng-q-inversion",
+          "type": "single",
+          "question": "Never ___ such a compelling case for the reform.",
+          "options": [
+            "I have seen",
+            "have I seen",
+            "I did see",
+            "saw I"
+          ],
+          "answer": "B",
+          "analysis": "never 等否定词置于句首时，主句要部分倒装，把助动词提到主语之前：Never have I seen...。选 A 未触发倒装；选 C、D 结构不成立，倒装时必须是助动词加主语，不能是实义动词加主语。",
+          "difficulty": 2,
+          "source": "倒装与强调"
+        },
+        {
+          "id": "eng-q-common-errors",
+          "type": "multi",
+          "question": "下列句子中，含语法错误的有：",
+          "options": [
+            "I am interesting in history.",
+            "The report was wrote by the research team.",
+            "Although it rained heavily, but the experiment continued.",
+            "He suggested me to complete the survey on time.",
+            "The findings were presented at the annual conference."
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "analysis": "A 错，interested 修饰人、interesting 修饰事物；B 错，被动语态要用过去分词 written；C 错，although 与 but 不能连用，保留一个即可；D 错，suggest 后面接动名词 suggesting，不接不定式。E 正确，被动语态与过去分词搭配无误，不属于错误项。",
+          "difficulty": 2,
+          "source": "常见语法错误清单"
+        },
+        {
+          "id": "eng-q-nonfinite",
+          "type": "single",
+          "question": "After the questionnaire ___ to all participants, the data ___ analysed.",
+          "options": [
+            "had been sent / were",
+            "was sent / have been",
+            "has been sent / was",
+            "were sent / had been"
+          ],
+          "answer": "A",
+          "analysis": "问卷发出在先、数据分析在后，用过去完成时 had been sent 表示过去的过去，主句用一般过去时 were analysed。选 B 主句时态与从句先后矛盾，选 C 的 has been 指向现在、选 D 的主从句语态颠倒，均不合逻辑。",
+          "difficulty": 3,
+          "source": "时态与非谓语"
+        },
+        {
+          "id": "eng-q-comparison",
+          "type": "single",
+          "question": "The new model is ___ the previous one in terms of efficiency.",
+          "options": [
+            "three times as efficient as",
+            "three times efficient than",
+            "three times as more efficient as",
+            "three times more efficient as"
+          ],
+          "answer": "A",
+          "analysis": "倍数表达用 as ... as 结构：three times as efficient as，意为效率是原来的三倍。B 缺少 as；C 把 as 与 more 重复使用；D 混用比较级与 as，两种结构不能叠加。",
+          "difficulty": 2,
+          "source": "比较结构"
+        },
+        {
+          "id": "eng-q-main-idea",
+          "type": "single",
+          "question": "阅读题：Researchers have long argued that urban green spaces improve mental health. A recent meta-analysis of 42 studies confirms the link, but notes that the effect is strongest when green space is within a ten-minute walk. This suggests that accessibility, rather than total area, should guide urban planning.\n这段文字的主旨是：",
+          "options": [
+            "城市绿地能够改善居民心理健康",
+            "绿地的心理健康效应取决于可达性而非总面积",
+            "42 项研究构成了可靠的证据基础",
+            "城市规划应当大幅增加绿地总面积"
+          ],
+          "answer": "B",
+          "analysis": "A 是背景信息，C 只是证据细节，D 与末句结论相反（文中主张按可达性规划，而非一味扩大面积）。末句 therefore 之后是作者的核心主张：可达性比总面积更重要，故选 B。",
+          "difficulty": 2,
+          "source": "主旨题"
+        },
+        {
+          "id": "eng-q-attitude",
+          "type": "single",
+          "question": "阅读题：The author of the passage states that the current funding model of public research is \"increasingly difficult to sustain\" and calls for \"a fundamental rethink rather than incremental adjustment\".\n作者对现行科研经费模式的态度是：",
+          "options": [
+            "完全满意并希望维持现状",
+            "温和肯定，认为仅需小幅调整",
+            "批评，并认为需要根本性改革",
+            "中立客观，未表达任何倾向"
+          ],
+          "answer": "C",
+          "analysis": "increasingly difficult to sustain（越来越难以维持）是明确的批评性表述，fundamental rethink rather than incremental adjustment 表明作者主张根本性改革而非小修小补。选项 A 与原文相反，B 的温和肯定弱化了原文批评力度，D 则忽略了引号中的价值判断。",
+          "difficulty": 3,
+          "source": "态度题"
+        },
+        {
+          "id": "eng-q-reading-strategy",
+          "type": "multi",
+          "question": "下列关于学术论文阅读的说法，正确的有：",
+          "options": [
+            "略读时可先看标题、小标题、各段首句与末段以抓全局",
+            "查读时应带着明确问题定位关键词所在行，不必逐词读完全文",
+            "推荐阅读顺序是标题、摘要、结论、引言、正文细节",
+            "摘要部分通常应包含背景、目的、方法、结果与结论五个要素",
+            "只有从第一字读到最后一字，才能真正理解学术论文"
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "analysis": "A、B、C、D 都是有效策略：略读抓结构、查读找答案、先摘要后正文，摘要五要素是 IMRaD 论文的常规压缩。E 错，学术阅读的核心是带着问题找信息，逐字精读只适用于关键段落，把全部时间耗在通读上既慢又低效。",
+          "difficulty": 2,
+          "source": "略读查读与论文结构"
+        },
+        {
+          "id": "eng-q-chinglish",
+          "type": "single",
+          "question": "下列改写中，哪一项是正确的英语表达？",
+          "options": [
+            "In my opinion, the policy should be revised.",
+            "According to my opinion, the policy should be revised.",
+            "I very think the policy should be revised.",
+            "With the development of society, the policy should be revised."
+          ],
+          "answer": "A",
+          "analysis": "英语中固定用 In my view、From my perspective 或 Personally, I think，不说 According to my opinion。选 C 中 very 不能直接修饰实义动词 think，应改为 I strongly believe。选 D 属于空泛套话，未表达具体逻辑。",
+          "difficulty": 2,
+          "source": "中式英语改写"
+        },
+        {
+          "id": "eng-q-ielts",
+          "type": "multi",
+          "question": "关于雅思写作，下列说法正确的有：",
+          "options": [
+            "Task 2（大作文）的权重约为 Task 1（小作文）的两倍",
+            "Task 1 需要写 overview，概述整体趋势与关键特征",
+            "Task 2 需要回应题目、明确表明自己的立场并展开论证",
+            "Task 1 要求写个人立场与观点",
+            "四项评分维度中，词汇资源的权重明显高于语法准确度"
+          ],
+          "answer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "analysis": "A、B、C 正确：大作文权重约为小作文的两倍，小作文必须写趋势概述并准确处理数据，大作文核心是回应题目并有论证。D 错，个人立场属于大作文的任务要求。E 错，任务回应与连贯、词汇资源、语法范围与准确度四项基本等权重合成，词汇优势不能抵消语法错误带来的扣分。",
+          "difficulty": 2,
+          "source": "雅思写作评分与任务"
+        },
+        {
+          "id": "eng-q-topic-sentence",
+          "type": "judge",
+          "question": "在学术写作的段落中，主题句承担提出本段核心观点的功能，其余句子为它提供证据与解释。",
+          "answer": "true",
+          "analysis": "正确。主题句（topic sentence）是段落的主张句，通常位于段首，概括全段要点，后续句子提供证据、解释或限定条件。主题句也可能出现在段末（尤其结论段），但功能不变。",
+          "difficulty": 1,
+          "source": "段落结构"
+        }
+      ]
+    }
+  ]
+}

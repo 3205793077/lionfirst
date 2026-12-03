@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, Chip, EmptyState, ProgressBar, Screen } from '@/components/ui';
-import { getSubject, subjects } from '@/content';
+import { getSubject, subjects, questionsOf } from '@/content';
 import type { Question } from '@/content/types';
 import { usePalette } from '@/hooks/use-palette';
 import { useProgress } from '@/store/progress';
@@ -57,10 +57,10 @@ export default function QuizScreen() {
 
   const pool = useMemo(() => {
     if (!subject) return [] as Question[];
-    if (!onlyWrong) return subject.questions;
+    if (!onlyWrong) return questionsOf(subject);
     const rec = state.quiz[subject.id];
-    if (!rec || rec.wrongIds.length === 0) return subject.questions;
-    return subject.questions.filter((q) => rec.wrongIds.includes(q.id));
+    if (!rec || rec.wrongIds.length === 0) return questionsOf(subject);
+    return questionsOf(subject).filter((q) => rec.wrongIds.includes(q.id));
   }, [subject, onlyWrong, state.quiz]);
 
   if (!subject) {
@@ -84,8 +84,8 @@ export default function QuizScreen() {
     const rec = state.quiz[subject.id];
     const source =
       nextMode && rec && rec.wrongIds.length > 0
-        ? subject.questions.filter((q) => rec.wrongIds.includes(q.id))
-        : subject.questions;
+        ? questionsOf(subject).filter((q) => rec.wrongIds.includes(q.id))
+        : questionsOf(subject);
     setOnlyWrong(nextMode);
     setQuestions(source);
     setIndex(0);
@@ -141,9 +141,9 @@ export default function QuizScreen() {
 
   const restart = (wrongOnly: boolean) => {
     const source = wrongOnly
-      ? subject.questions.filter((q) => wrongIds.includes(q.id))
-      : subject.questions;
-    setQuestions(source.length > 0 ? source : subject.questions);
+      ? questionsOf(subject).filter((q) => wrongIds.includes(q.id))
+      : questionsOf(subject);
+    setQuestions(source.length > 0 ? source : questionsOf(subject));
     setIndex(0);
     setSelected([]);
     setSubmitted(false);
@@ -188,7 +188,7 @@ export default function QuizScreen() {
           <Card style={styles.resultCard}>
             <Text style={[styles.resultTitle, { color: palette.text }]}>错题回顾</Text>
             {wrongIds.map((id) => {
-              const q = subject.questions.find((x) => x.id === id);
+              const q = questionsOf(subject).find((x) => x.id === id);
               if (!q) return null;
               return (
                 <View key={id} style={styles.wrongItem}>

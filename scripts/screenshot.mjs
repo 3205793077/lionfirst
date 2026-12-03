@@ -38,9 +38,15 @@ const routes = [
   ['07-subject', '/subject/economics'],
   ['08-outline', '/subject/economics/outline'],
   ['09-path', '/subject/economics/path'],
-  ['10-point', '/point/economics/eco-micro-supply-demand'],
+  ['10-unit', '/unit/economics/eco-micro-supply-demand'],
   ['11-quiz', '/quiz/economics'],
   ['12-subject-cpa', '/subject/cpa'],
+  ['13-subject-engineering', '/subject/engineering'],
+  ['14-subject-philosophy', '/subject/philosophy'],
+  ['15-search', '/search'],
+  ['16-notes', '/notes'],
+  ['17-queue', '/queue'],
+  ['18-resources', '/resources'],
 ];
 
 const problems = [];

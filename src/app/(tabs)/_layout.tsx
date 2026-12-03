@@ -10,7 +10,7 @@ const ICONS: Record<string, IconName> = {
   index: 'sparkles-outline',
   library: 'library-outline',
   plan: 'calendar-outline',
-  practice: 'create-outline',
+  practice: 'checkmark-circle-outline',
   stats: 'stats-chart-outline',
   settings: 'person-outline',
 };
@@ -49,9 +49,9 @@ export default function TabsLayout() {
         ),
       })}>
       <Tabs.Screen name="index" options={{ title: '今日' }} />
-      <Tabs.Screen name="library" options={{ title: '学科' }} />
+      <Tabs.Screen name="library" options={{ title: '库' }} />
       <Tabs.Screen name="plan" options={{ title: '计划' }} />
-      <Tabs.Screen name="practice" options={{ title: '题库' }} />
+      <Tabs.Screen name="practice" options={{ title: '练习' }} />
       <Tabs.Screen name="stats" options={{ title: '统计' }} />
       <Tabs.Screen name="settings" options={{ title: '我的' }} />
     </Tabs>

@@ -64,15 +64,15 @@ await page.waitForTimeout(800);
 const checkedMsg = await page.getByText('今天已经打过卡了，继续保持', { exact: true }).count();
 ok('打卡后状态更新为「已经打过卡」', checkedMsg > 0);
 
-// 勾选第一个任务
-const taskTitle = '读懂供求曲线与均衡价格';
-const taskEl = page.getByText(taskTitle, { exact: true });
+// 勾选第一个任务（用 testID 定位，不依赖具体文案，跨版本稳定）
+const taskEl = page.locator('[data-testid="home-task"]').first();
 if ((await taskEl.count()) > 0) {
-  await taskEl.first().click();
+  const taskTitle = (await taskEl.innerText()).split('\n')[0];
+  await taskEl.click();
   await page.waitForTimeout(700);
   ok('点击任务可切换完成状态', true, taskTitle);
 } else {
-  ok('点击任务可切换完成状态', false, '未找到任务标题');
+  ok('点击任务可切换完成状态', false, '首页没有渲染任务条目');
 }
 
 /* ---------- 3. 刷新后持久化 ---------- */

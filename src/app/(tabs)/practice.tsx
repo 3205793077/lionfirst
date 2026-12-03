@@ -14,7 +14,7 @@ import {
   SectionTitle,
   StatTile,
 } from '@/components/ui';
-import { subjects, totalQuestions } from '@/content';
+import { CATEGORY_META, CATEGORY_ORDER, subjects, totalQuestions, questionsOf } from '@/content';
 import type { Question, Subject, SubjectCategory } from '@/content';
 import { usePalette } from '@/hooks/use-palette';
 import { useProgress } from '@/store/progress';
@@ -24,8 +24,7 @@ type FilterKey = 'all' | SubjectCategory;
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: '全部' },
-  { key: 'general', label: '通识' },
-  { key: 'exam', label: '考试认证' },
+  ...CATEGORY_ORDER.map((c) => ({ key: c as FilterKey, label: CATEGORY_META[c].label })),
 ];
 
 interface WrongItem {
@@ -44,9 +43,15 @@ export default function PracticeScreen() {
   const { state, clearWrongAnswers } = useProgress();
   const [filter, setFilter] = useState<FilterKey>('all');
 
+  // 题库从学科必填项降级为可选练习包：没有练习包的学科不出现
+  const packSubjects = useMemo(
+    () => subjects.filter((s) => (s.questionPacks?.length ?? 0) > 0),
+    []
+  );
+
   const visibleSubjects = useMemo(
-    () => subjects.filter((s) => filter === 'all' || s.category === filter),
-    [filter]
+    () => packSubjects.filter((s) => filter === 'all' || s.category === filter),
+    [packSubjects, filter]
   );
 
   const stats = useMemo(() => {
@@ -71,7 +76,7 @@ export default function PracticeScreen() {
       const record = state.quiz[subject.id];
       if (!record) continue;
       for (const questionId of record.wrongIds) {
-        const question = subject.questions.find((q) => q.id === questionId);
+        const question = questionsOf(subject).find((q) => q.id === questionId);
         if (question) items.push({ question, subject });
       }
     }
@@ -176,7 +181,7 @@ export default function PracticeScreen() {
                 </View>
                 <View style={styles.subjectBadges}>
                   <Chip
-                    label={subject.category === 'exam' ? '考证' : '通识'}
+                    label={CATEGORY_META[subject.category].label}
                     tone={subject.category === 'exam' ? 'warn' : 'primary'}
                   />
                   {wrong > 0 ? <Chip label={`错题 ${wrong}`} tone="danger" /> : null}
@@ -184,7 +189,7 @@ export default function PracticeScreen() {
               </Row>
 
               <View style={styles.statRow}>
-                <StatTile value={subject.questions.length} label="题目数" tone="neutral" />
+                <StatTile value={questionsOf(subject).length} label="题目数" tone="neutral" />
                 <StatTile value={done} label="已练" tone="primary" />
                 <StatTile value={`${accuracy}%`} label="正确率" tone="success" />
               </View>
@@ -192,7 +197,7 @@ export default function PracticeScreen() {
               {done > 0 ? (
                 <View style={styles.progressWrap}>
                   <ProgressBar
-                    value={subject.questions.length > 0 ? done / subject.questions.length : 0}
+                    value={questionsOf(subject).length > 0 ? done / questionsOf(subject).length : 0}
                     color={subject.color}
                   />
                 </View>
@@ -202,7 +207,7 @@ export default function PracticeScreen() {
                 label={done > 0 ? '继续练习' : '开始练习'}
                 color={subject.color}
                 onPress={() => openQuiz(subject.id)}
-                disabled={subject.questions.length === 0}
+                disabled={questionsOf(subject).length === 0}
                 style={styles.subjectButton}
               />
             </Card>

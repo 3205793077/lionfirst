@@ -34,10 +34,17 @@ export interface Settings {
 }
 
 export interface ProgressState {
+  /** 存储结构版本，用于向前迁移 */
+  storageVersion: number;
   /** 学习计划开始日期 YYYY-MM-DD */
   startDate: string;
-  /** 已完成的知识点 id -> true */
-  points: Record<string, boolean>;
+  /**
+   * 已掌握的单元 id -> true。
+   * v1 存的是知识点 id，两者同为字符串 id，进度天然互通，升级不丢。
+   */
+  units: Record<string, boolean>;
+  /** @deprecated v1 遗留字段，只在迁移读取时用到 */
+  points?: Record<string, boolean>;
   /** 已完成的每日任务 key -> true */
   tasks: Record<string, boolean>;
   /** 各学科答题记录 */
@@ -50,14 +57,15 @@ export interface ProgressState {
 }
 
 export const defaultState = (): ProgressState => ({
+  storageVersion: 2,
   startDate: toDateKey(new Date()),
-  points: {},
+  units: {},
   tasks: {},
   quiz: {},
   checkins: [],
   minutes: {},
   settings: {
-    dailyGoalMinutes: 90,
+    dailyGoalMinutes: 120,
     examDate: null,
     examSubjectId: null,
     autoPlan: true,
@@ -68,6 +76,9 @@ export const defaultState = (): ProgressState => ({
 export interface ProgressApi {
   state: ProgressState;
   hydrated: boolean;
+  /** 标记单元已掌握 / 未掌握 */
+  toggleUnit: (unitId: string) => void;
+  /** @deprecated 兼容旧调用，实际等同 toggleUnit */
   togglePoint: (pointId: string) => void;
   toggleTask: (taskKey: string) => void;
   /** 记录单题作答结果（立即入账，中途退出也不丢） */
@@ -94,9 +105,12 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (!cancelled && raw) {
           const parsed = JSON.parse(raw) as Partial<ProgressState>;
+          // v1 的 points 与 v2 的 units 同为字符串 id 映射，直接继承
+          const units = parsed.units ?? parsed.points ?? {};
           setState((prev) => ({
             ...prev,
             ...parsed,
+            units,
             settings: { ...prev.settings, ...(parsed.settings ?? {}) },
           }));
         }
@@ -118,14 +132,16 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     });
   }, [state, hydrated]);
 
-  const togglePoint = useCallback((pointId: string) => {
+  const toggleUnit = useCallback((unitId: string) => {
     setState((prev) => {
-      const next = { ...prev.points };
-      if (next[pointId]) delete next[pointId];
-      else next[pointId] = true;
-      return { ...prev, points: next };
+      const next = { ...prev.units };
+      if (next[unitId]) delete next[unitId];
+      else next[unitId] = true;
+      return { ...prev, units: next };
     });
   }, []);
+
+  const togglePoint = toggleUnit;
 
   const toggleTask = useCallback((taskKey: string) => {
     setState((prev) => {
@@ -225,6 +241,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     () => ({
       state,
       hydrated,
+      toggleUnit,
       togglePoint,
       toggleTask,
       recordAnswer,
@@ -238,6 +255,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     [
       state,
       hydrated,
+      toggleUnit,
       togglePoint,
       toggleTask,
       recordAnswer,

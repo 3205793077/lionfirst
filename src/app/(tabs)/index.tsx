@@ -14,8 +14,8 @@ import {
   SectionTitle,
   StatTile,
 } from '@/components/ui';
-import { countPoints, getSubject, subjects } from '@/content';
-import type { PlanTask, Subject } from '@/content';
+import { countUnits, getSubject, subjects } from '@/content';
+import type { PlanTask, Subject } from '@/content/types';
 import { usePalette } from '@/hooks/use-palette';
 import {
   daysUntil,
@@ -25,10 +25,11 @@ import {
   toDateKey,
   WEEKDAY_CN,
 } from '@/lib/date';
+import { useLibrary } from '@/store/library';
 import { useProgress } from '@/store/progress';
 import { fontSize, radius, spacing } from '@/theme';
 
-/** 计划总长（周） */
+/** 推荐路径总长（周） */
 const PLAN_WEEKS = 4;
 
 const KIND_LABEL: Record<PlanTask['kind'], string> = {
@@ -41,8 +42,12 @@ const KIND_LABEL: Record<PlanTask['kind'], string> = {
 
 interface TodayTask {
   key: string;
-  task: PlanTask;
+  title: string;
+  minutes: number;
+  kind: PlanTask['kind'];
   subject: Subject;
+  unitId?: string;
+  source: 'queue' | 'plan';
 }
 
 function greetingOf(hour: number): string {
@@ -55,6 +60,7 @@ function greetingOf(hour: number): string {
 export default function HomeScreen() {
   const palette = usePalette();
   const { state, toggleTask, checkIn, updateSettings } = useProgress();
+  const { queue } = useLibrary();
 
   /**
    * 「现在」在挂载后才确定。
@@ -69,21 +75,20 @@ export default function HomeScreen() {
   }, []);
 
   // 注意：不能用 new Date('2026-11-26')，那会被解析成 UTC 午夜，
-  // 与浏览器本地午夜差一个时区offset，导致首帧 SSR 与客户端不一致。
+  // 与浏览器本地午夜差一个时区 offset，导致首帧 SSR 与客户端不一致。
   const effectiveNow = now ?? parseDateKey(state.startDate);
   const todayKey = toDateKey(effectiveNow);
   const weekday = WEEKDAY_CN[(effectiveNow.getDay() + 6) % 7];
   const position = getPlanPosition(state.startDate, PLAN_WEEKS, effectiveNow);
   const streak = streakOf(state.checkins, effectiveNow);
   const checkedInToday = state.checkins.includes(todayKey);
+  const isWeekend = effectiveNow.getDay() === 0 || effectiveNow.getDay() === 6;
 
   const todayMinutes = state.minutes[todayKey] ?? 0;
   const goalMinutes = state.settings.dailyGoalMinutes;
   const goalRatio = todayMinutes / Math.max(1, goalMinutes);
 
-  const examDays = state.settings.examDate
-    ? daysUntil(state.settings.examDate)
-    : null;
+  const examDays = state.settings.examDate ? daysUntil(state.settings.examDate) : null;
   const examSubject = state.settings.examSubjectId
     ? getSubject(state.settings.examSubjectId)
     : undefined;
@@ -92,39 +97,67 @@ export default function HomeScreen() {
   const focusId = state.settings.focusSubjectId ?? subjects[0]?.id ?? '';
   const focusSubject = getSubject(focusId) ?? subjects[0];
 
-  /** 当天的周计划（取聚焦学科当周的 plan） */
   const planWeek = useMemo(() => {
     if (!focusSubject) return null;
     return focusSubject.plan.find((w) => w.week === position.week) ?? null;
   }, [focusSubject, position.week]);
 
-  /** 当天任务 —— 只来自聚焦学科，避免 7 门课的任务堆在一起 */
+  /**
+   * 今日任务 —— 优先取「我的队列」（想学什么学什么），
+   * 队列为空时才回落到推荐路径里聚焦学科当天的安排。
+   */
   const todayTasks = useMemo<TodayTask[]>(() => {
-    const owner = focusSubject;
-    if (!owner) return [];
-    const week = owner.plan.find((w) => w.week === position.week);
+    const queued = queue
+      .filter((q) => !q.done && (!q.scheduledDate || q.scheduledDate <= todayKey))
+      .map((q) => ({
+        key: 'queue:' + q.id,
+        title: q.title,
+        minutes: q.minutes,
+        kind: q.kind,
+        subject: getSubject(q.subjectId ?? '') ?? focusSubject ?? subjects[0],
+        unitId: q.unitId,
+        source: 'queue' as const,
+      }));
+
+    if (queued.length > 0) return queued;
+
+    if (!focusSubject) return [];
+    const week = focusSubject.plan.find((w) => w.week === position.week);
     if (!week) return [];
     const dayTasks = week.days[position.dayIndex] ?? [];
     return dayTasks.map((task, index) => ({
       key: `${task.subjectId}:${week.week}:${position.dayIndex}:${index}`,
-      task,
-      subject: getSubject(task.subjectId) ?? owner,
+      title: task.title,
+      minutes: task.minutes,
+      kind: task.kind,
+      subject: getSubject(task.subjectId) ?? focusSubject,
+      unitId: undefined,
+      source: 'plan' as const,
     }));
-  }, [focusSubject, position.week, position.dayIndex]);
+  }, [queue, focusSubject, position.week, position.dayIndex, todayKey]);
 
   const doneTasks = todayTasks.filter((t) => state.tasks[t.key]).length;
 
-  /** 最近一个还没掌握的知识点 */
-  const nextPoint = useMemo(() => {
+  /** 最近一个还没掌握的单元 —— 「继续上次学习」 */
+  const nextUnit = useMemo(() => {
     for (const subject of subjects) {
-      for (const chapter of subject.chapters) {
-        for (const point of chapter.points) {
-          if (!state.points[point.id]) return { subject, chapter, point };
+      for (const m of subject.modules) {
+        for (const u of m.units) {
+          if (!state.units[u.id]) return { subject, module: m, unit: u };
         }
       }
     }
     return null;
-  }, [state.points]);
+  }, [state.units]);
+
+  const progressOf = (subject: Subject) => {
+    const total = countUnits(subject);
+    const done = subject.modules.reduce(
+      (sum, m) => sum + m.units.filter((u) => state.units[u.id]).length,
+      0
+    );
+    return { total, done, pct: total === 0 ? 0 : done / total };
+  };
 
   return (
     <Screen>
@@ -137,6 +170,7 @@ export default function HomeScreen() {
             </Text>
             <Text style={[styles.heroDate, { color: palette.textSecondary }]}>
               {effectiveNow.getMonth() + 1} 月 {effectiveNow.getDate()} 日 · {weekday}
+              {isWeekend ? ' · 周末专题日' : ''}
             </Text>
           </View>
           <View style={[styles.dayBadge, { backgroundColor: palette.primarySoft }]}>
@@ -158,15 +192,22 @@ export default function HomeScreen() {
           />
           <StatTile value={`${goalMinutes} 分钟`} label="每日目标" tone="primary" />
         </View>
+
+        <View style={styles.goalWrap}>
+          <ProgressBar value={Math.min(1, goalRatio)} height={6} />
+          <Text style={[styles.goalText, { color: palette.textMuted }]}>
+            今日已学 {todayMinutes} / {goalMinutes} 分钟
+          </Text>
+        </View>
       </Card>
 
       {/* 今日任务 */}
       <SectionTitle
         title="今日任务"
         subtitle={
-          planWeek
-            ? `${focusSubject?.name ?? ''} · 第 ${position.week} 周 · ${planWeek.theme} · 已完成 ${doneTasks}/${todayTasks.length}`
-            : `已完成 ${doneTasks}/${todayTasks.length}`
+          todayTasks.length === 0
+            ? '还没有安排，去队列里挑一个'
+            : `${todayTasks[0]?.source === 'queue' ? '来自我的队列' : '来自推荐路径'} · 已完成 ${doneTasks}/${todayTasks.length}`
         }
       />
       <ScrollView
@@ -212,9 +253,7 @@ export default function HomeScreen() {
             <View style={[styles.checkinIcon, { backgroundColor: palette.warnSoft }]}>
               <Ionicons name="flame-outline" size={18} color={palette.warn} />
             </View>
-            <Text style={[styles.checkinText, { color: palette.text }]}>
-              今天还没有打卡
-            </Text>
+            <Text style={[styles.checkinText, { color: palette.text }]}>今天还没有打卡</Text>
             <Button
               label="今日打卡"
               variant="secondary"
@@ -229,27 +268,28 @@ export default function HomeScreen() {
           <EmptyState
             icon="🎉"
             title="今天没有安排任务"
-            hint="可以自己挑一个知识点继续学，或者到计划页重新安排"
+            hint="想学什么学什么 —— 去「库」里挑个单元，或排进学习队列"
           />
         ) : (
           <View style={styles.taskList}>
-            {todayTasks.map(({ key, task, subject }) => {
-              const done = !!state.tasks[key];
+            {todayTasks.map((t) => {
+              const done = !!state.tasks[t.key];
               return (
                 <Pressable
-                  key={key}
-                  onPress={() => toggleTask(key)}
+                  key={t.key}
+                  testID="home-task"
+                  onPress={() => toggleTask(t.key)}
                   style={styles.taskRow}>
                   <View
                     style={[
                       styles.taskCheck,
                       {
-                        borderColor: done ? subject.color : palette.border,
-                        backgroundColor: done ? subject.color : 'transparent',
+                        borderColor: done ? t.subject.color : palette.border,
+                        backgroundColor: done ? t.subject.color : 'transparent',
                       },
                     ]}>
                     {done ? (
-                      <Ionicons name="checkmark" size={13} color={palette.surface} />
+                      <Ionicons name="checkmark" size={13} color="#fff" />
                     ) : null}
                   </View>
                   <View style={styles.taskMain}>
@@ -259,12 +299,12 @@ export default function HomeScreen() {
                         { color: palette.text },
                         done && styles.taskTitleDone,
                       ]}>
-                      {task.title}
+                      {t.title}
                     </Text>
                     <View style={styles.taskMeta}>
-                      <Chip label={subject.name} color={subject.color} />
-                      <Chip label={`${task.minutes} 分钟`} />
-                      <Chip label={KIND_LABEL[task.kind]} />
+                      <Chip label={t.subject.name} color={t.subject.color} />
+                      <Chip label={`${t.minutes} 分钟`} />
+                      <Chip label={KIND_LABEL[t.kind]} />
                     </View>
                   </View>
                 </Pressable>
@@ -274,168 +314,117 @@ export default function HomeScreen() {
         )}
       </Card>
 
-      {/* 每日目标 */}
-      <Card style={styles.goalCard}>
-        <View style={styles.goalHead}>
-          <Text style={[styles.goalTitle, { color: palette.text }]}>今日学习时长</Text>
-          <Text style={[styles.goalValue, { color: palette.textSecondary }]}>
-            {todayMinutes} / {goalMinutes} 分钟
-          </Text>
-        </View>
-        <ProgressBar value={goalRatio} height={10} />
-        <Text style={[styles.goalHint, { color: palette.textMuted }]}>
-          {todayMinutes >= goalMinutes
-            ? '今天的目标已经完成，超额的部分也是赚到的'
-            : `再学 ${goalMinutes - todayMinutes} 分钟就达标了`}
-        </Text>
-      </Card>
-
-      {/* 继续学习 */}
-      <SectionTitle title="继续学习" subtitle="接着上次的进度往下推进" />
-      {nextPoint ? (
-        <Card
-          onPress={() =>
-            router.push({
-              pathname: '/point/[subjectId]/[pointId]',
-              params: { subjectId: nextPoint.subject.id, pointId: nextPoint.point.id },
-            })
-          }>
-          <View style={styles.continueRow}>
-            <IconCircle emoji={nextPoint.subject.emoji} color={nextPoint.subject.color} size={46} />
-            <View style={styles.continueMain}>
-              <Text style={[styles.continueTitle, { color: palette.text }]}>
-                {nextPoint.point.title}
-              </Text>
-              <Text style={[styles.continueMeta, { color: palette.textSecondary }]}>
-                {nextPoint.subject.name} · {nextPoint.chapter.title} · 约{' '}
-                {nextPoint.point.minutes} 分钟
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={palette.textMuted} />
-          </View>
-        </Card>
-      ) : (
-        <Card>
-          <EmptyState
-            icon="🏆"
-            title="所有知识点都掌握了"
-            hint="去题库里检验一下掌握程度吧"
-          />
-        </Card>
-      )}
-
-      {/* 我的学科 */}
-      <SectionTitle title="我的学科" subtitle="点击卡片进入学科详情" />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.subjectScroll}>
-        {subjects.map((subject) => {
-          const total = countPoints(subject);
-          const done = subject.chapters.reduce(
-            (sum, c) => sum + c.points.filter((p) => state.points[p.id]).length,
-            0
-          );
-          const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-          return (
-            <Card
-              key={subject.id}
-              onPress={() =>
-                router.push({ pathname: '/subject/[id]', params: { id: subject.id } })
-              }
-              style={styles.subjectCard}>
-              <IconCircle emoji={subject.emoji} color={subject.color} size={40} />
-              <Text style={[styles.subjectName, { color: palette.text }]} numberOfLines={1}>
-                {subject.name}
-              </Text>
-              <Text style={[styles.subjectCount, { color: palette.textSecondary }]}>
-                {done} / {total} 个知识点
-              </Text>
-              <ProgressBar value={total === 0 ? 0 : done / total} color={subject.color} height={6} />
-              <Text style={[styles.subjectPct, { color: subject.color }]}>{pct}%</Text>
-            </Card>
-          );
-        })}
-      </ScrollView>
-
-      {/* 考试倒计时 */}
-      <SectionTitle title="考试倒计时" />
-      <Card>
-        {examDays === null ? (
-          <View>
-            <View style={styles.examRow}>
-              <View style={[styles.examIcon, { backgroundColor: palette.primarySoft }]}>
-                <Ionicons name="calendar-outline" size={20} color={palette.primary} />
-              </View>
-              <View style={styles.examMain}>
-                <Text style={[styles.examTitle, { color: palette.text }]}>
-                  还没有设置考试日期
-                </Text>
-                <Text style={[styles.examHint, { color: palette.textSecondary }]}>
-                  填上目标日期，这里会显示剩余天数
-                </Text>
-              </View>
-            </View>
-            <Button
-              label="去设置"
-              variant="secondary"
-              style={styles.examBtn}
-              onPress={() => router.push('/settings')}
+      {/* 继续上次学习 */}
+      {nextUnit ? (
+        <View>
+          <SectionTitle title="继续上次学习" subtitle="接着上次的进度往下走" />
+          <Card
+            onPress={() =>
+              router.push({
+                pathname: '/unit/[subjectId]/[unitId]',
+                params: { subjectId: nextUnit.subject.id, unitId: nextUnit.unit.id },
+              })
+            }
+            style={styles.continueCard}>
+            <IconCircle
+              emoji={nextUnit.subject.emoji}
+              color={nextUnit.subject.color}
+              size={44}
             />
-          </View>
-        ) : (
-          <View style={styles.countdownRow}>
-            <View style={styles.countdownMain}>
-              <Text style={[styles.countdownDays, { color: palette.primary }]}>
-                {examDays >= 0 ? examDays : 0}
+            <View style={styles.continueBody}>
+              <Text style={[styles.continueTitle, { color: palette.text }]} numberOfLines={2}>
+                {nextUnit.unit.title}
               </Text>
-              <Text style={[styles.countdownUnit, { color: palette.textSecondary }]}>
-                天后开考
+              <Text style={[styles.continueSub, { color: palette.textSecondary }]} numberOfLines={1}>
+                {nextUnit.subject.name} · {nextUnit.module.title}
               </Text>
             </View>
-            <View style={styles.countdownSide}>
-              <Text style={[styles.examTitle, { color: palette.text }]}>
-                {examSubject ? examSubject.name : '目标考试'}
-              </Text>
-              <Text style={[styles.examHint, { color: palette.textSecondary }]}>
-                {state.settings.examDate}
-                {examDays < 0 ? ' · 考试日期已过' : ''}
-              </Text>
+            <Ionicons name="play-circle" size={28} color={nextUnit.subject.color} />
+          </Card>
+        </View>
+      ) : null}
+
+      {/* 自由探索 */}
+      <View>
+        <SectionTitle title="自由探索" subtitle="想到哪学哪，不用等计划" />
+        <View style={styles.exploreRow}>
+          <Pressable
+            onPress={() => router.push('/search')}
+            style={[styles.exploreBtn, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+            <Ionicons name="search-outline" size={20} color={palette.primary} />
+            <Text style={[styles.exploreText, { color: palette.text }]}>全局搜索</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push('/queue')}
+            style={[styles.exploreBtn, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+            <Ionicons name="list-outline" size={20} color={palette.primary} />
+            <Text style={[styles.exploreText, { color: palette.text }]}>学习队列</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push('/notes')}
+            style={[styles.exploreBtn, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+            <Ionicons name="create-outline" size={20} color={palette.primary} />
+            <Text style={[styles.exploreText, { color: palette.text }]}>我的笔记</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* 学科进度 */}
+      <SectionTitle title="学科进度" />
+      {subjects.map((s) => {
+        const p = progressOf(s);
+        return (
+          <Pressable
+            key={s.id}
+            onPress={() => router.push({ pathname: '/subject/[id]', params: { id: s.id } })}
+            style={styles.progressRow}>
+            <Text style={styles.progressEmoji}>{s.emoji}</Text>
+            <View style={styles.progressBody}>
+              <Text style={[styles.progressName, { color: palette.text }]}>{s.name}</Text>
+              <ProgressBar value={p.pct} color={s.color} height={5} />
             </View>
-          </View>
-        )}
-      </Card>
+            <Text style={[styles.progressNum, { color: palette.textMuted }]}>
+              {p.done}/{p.total}
+            </Text>
+          </Pressable>
+        );
+      })}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { marginTop: spacing.sm, gap: spacing.lg },
-  heroTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  heroText: { flex: 1 },
+  hero: { gap: spacing.md },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  heroText: { flex: 1, gap: 2 },
   greeting: { fontSize: fontSize.heading, fontWeight: '800' },
-  heroDate: { fontSize: fontSize.small, marginTop: 4 },
-  dayBadge: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-    alignItems: 'center',
-  },
-  dayBadgeValue: { fontSize: fontSize.body, fontWeight: '800' },
-  dayBadgeLabel: { fontSize: fontSize.caption, marginTop: 2 },
+  heroDate: { fontSize: fontSize.caption },
+  dayBadge: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md },
+  dayBadgeValue: { fontSize: fontSize.small, fontWeight: '800' },
+  dayBadgeLabel: { fontSize: fontSize.caption },
   heroStats: { flexDirection: 'row', gap: spacing.sm },
-  checkinRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  goalWrap: { gap: spacing.xs },
+  goalText: { fontSize: fontSize.caption },
+  focusScroll: { gap: spacing.xs, paddingBottom: spacing.sm },
+  focusTab: {
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  focusTabText: { fontSize: fontSize.caption, fontWeight: '700' },
+  checkinRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   checkinIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkinText: { flex: 1, fontSize: fontSize.small, fontWeight: '600' },
-  checkinBtn: { paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
-  taskList: { marginTop: spacing.md, gap: spacing.xs },
-  taskRow: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.md },
+  checkinText: { flex: 1, fontSize: fontSize.small },
+  checkinBtn: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  taskList: { marginTop: spacing.md, gap: spacing.md },
+  taskRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   taskCheck: {
     width: 22,
     height: 22,
@@ -443,49 +432,29 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 1,
+    marginTop: 2,
   },
-  taskMain: { flex: 1, gap: spacing.sm },
-  taskTitle: { fontSize: fontSize.body, fontWeight: '600', lineHeight: 21 },
-  taskTitleDone: { opacity: 0.5 },
+  taskMain: { flex: 1, gap: spacing.xs },
+  taskTitle: { fontSize: fontSize.small, lineHeight: 21, fontWeight: '600' },
+  taskTitleDone: { textDecorationLine: 'line-through', opacity: 0.5 },
   taskMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  focusScroll: { gap: spacing.sm, paddingBottom: spacing.md, paddingRight: spacing.lg },
-  focusTab: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-  },
-  focusTabText: { fontSize: fontSize.small, fontWeight: '700' },
-  goalCard: { marginTop: spacing.lg, gap: spacing.md },
-  goalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  goalTitle: { fontSize: fontSize.body, fontWeight: '700' },
-  goalValue: { fontSize: fontSize.small, fontWeight: '600' },
-  goalHint: { fontSize: fontSize.caption, lineHeight: 18 },
-  continueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  continueMain: { flex: 1, gap: spacing.xs },
-  continueTitle: { fontSize: fontSize.body, fontWeight: '700' },
-  continueMeta: { fontSize: fontSize.caption, lineHeight: 17 },
-  subjectScroll: { gap: spacing.md, paddingRight: spacing.lg },
-  subjectCard: { width: 164, gap: spacing.sm },
-  subjectName: { fontSize: fontSize.body, fontWeight: '700' },
-  subjectCount: { fontSize: fontSize.caption },
-  subjectPct: { fontSize: fontSize.caption, fontWeight: '700' },
-  examRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  examIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  continueCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  continueBody: { flex: 1, gap: 2 },
+  continueTitle: { fontSize: fontSize.title, fontWeight: '700' },
+  continueSub: { fontSize: fontSize.caption },
+  exploreRow: { flexDirection: 'row', gap: spacing.sm },
+  exploreBtn: {
+    flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
   },
-  examMain: { flex: 1, gap: spacing.xs },
-  examTitle: { fontSize: fontSize.body, fontWeight: '700' },
-  examHint: { fontSize: fontSize.caption, lineHeight: 17 },
-  examBtn: { marginTop: spacing.lg },
-  countdownRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  countdownMain: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
-  countdownDays: { fontSize: fontSize.hero, fontWeight: '800' },
-  countdownUnit: { fontSize: fontSize.small },
-  countdownSide: { flex: 1, gap: spacing.xs },
+  exploreText: { fontSize: fontSize.caption, fontWeight: '600' },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
+  progressEmoji: { fontSize: 20 },
+  progressBody: { flex: 1, gap: spacing.xs },
+  progressName: { fontSize: fontSize.small, fontWeight: '600' },
+  progressNum: { fontSize: fontSize.caption, width: 52, textAlign: 'right' },
 });

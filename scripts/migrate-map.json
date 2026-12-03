@@ -1,0 +1,732 @@
+{
+  "_note": "v1 → v2 迁移映射表。src 表示整章搬入；pointMove 表示单点改投；无 src 的模块为新建，内容另行撰写。",
+  "subjects": [
+    {
+      "id": "economics",
+      "name": "经济学",
+      "shortName": "经济",
+      "emoji": "📈",
+      "category": "general",
+      "color": "#F59E0B",
+      "tagline": "从供求曲线到货币政策，读懂资源怎么被分配",
+      "description": "通识经济学：微观机制、宏观框架、货币金融、中国政策落地，再补上经济哲学与经济法两条腿。",
+      "from": "economics",
+      "pathFrom": "economics",
+      "planFrom": "economics"
+    },
+    {
+      "id": "computer",
+      "name": "计算机原理",
+      "shortName": "原理",
+      "emoji": "💻",
+      "category": "tooling",
+      "color": "#3B82F6",
+      "tagline": "机器怎么跑起来的：体系结构、算法、系统、网络、数据库",
+      "description": "计算机科学的基础原理面。偏机制与原理，不含开发流程与工具链，那些归入工程实践。",
+      "from": "computer",
+      "pathFrom": "computer",
+      "planFrom": "computer"
+    },
+    {
+      "id": "engineering",
+      "name": "工程实践",
+      "shortName": "工程",
+      "emoji": "🛠️",
+      "category": "tooling",
+      "color": "#14B8A6",
+      "tagline": "开发、测试、运维、脚本、Android 与安全——真正把活干完",
+      "description": "工具型学科：读完就能动手。覆盖开发流程与版本控制、测试、运维、脚本自动化、Android 生态与签名打包、安全基础六个子域。",
+      "from": null,
+      "pathFrom": null,
+      "planFrom": null
+    },
+    {
+      "id": "softExamMid",
+      "name": "软考中级",
+      "shortName": "中级",
+      "emoji": "🎓",
+      "category": "exam",
+      "color": "#8B5CF6",
+      "tagline": "11 个中级资格，按官方口径逐个备考",
+      "description": "计算机技术与软件专业技术资格中级 11 个资格。每个资格独立成模块，标注题型、时长、合格线、官方教材入口与 2026 年报考批次。",
+      "from": "softExam",
+      "pathFrom": null,
+      "planFrom": null
+    },
+    {
+      "id": "softExamAdv",
+      "name": "软考高级",
+      "shortName": "高级",
+      "emoji": "🎯",
+      "category": "exam",
+      "color": "#A855F7",
+      "tagline": "5 个高级资格，冲证书也冲管理视野",
+      "description": "高级 5 个资格：系统分析师、系统架构设计师、信息系统项目管理师、网络规划设计师、系统规划与管理师。",
+      "from": "softExam",
+      "pathFrom": null,
+      "planFrom": null
+    },
+    {
+      "id": "accounting",
+      "name": "会计",
+      "shortName": "会计",
+      "emoji": "🧮",
+      "category": "exam",
+      "color": "#10B981",
+      "tagline": "初级 → 中级 → 实务进阶，一条线走通",
+      "description": "会计从初级到中级的完整阶梯：借贷记账法打底，中级三科（中级会计实务 / 财务管理 / 经济法）实战化，附分录案例与报表分析。",
+      "from": "accounting",
+      "pathFrom": "accounting",
+      "planFrom": "accounting"
+    },
+    {
+      "id": "cpa",
+      "name": "CPA 衔接",
+      "shortName": "CPA",
+      "emoji": "📗",
+      "category": "exam",
+      "color": "#059669",
+      "tagline": "注会六科的地基：会计、审计、财务成本管理、经济法、税法、战略",
+      "description": "注册会计师专业阶段六科的骨架与衔接要点。教材版本每年调整，这里做章节索引与考点地图，不硬编码页码。",
+      "from": "cpa",
+      "pathFrom": "cpa",
+      "planFrom": "cpa"
+    },
+    {
+      "id": "philosophy",
+      "name": "哲学",
+      "shortName": "哲学",
+      "emoji": "🌿",
+      "category": "thinking",
+      "color": "#84CC16",
+      "tagline": "把哲学带进日常情绪与决定",
+      "description": "西方哲学、中国哲学、人生与人心、生活决策场景库、处世与沟通五个模块。每个抽象概念都配中国式日常的具体例子。",
+      "from": null,
+      "pathFrom": null,
+      "planFrom": null
+    },
+    {
+      "id": "law",
+      "name": "法律",
+      "shortName": "法律",
+      "emoji": "⚖️",
+      "category": "general",
+      "color": "#64748B",
+      "tagline": "13 章骨架 + 速查要点，知道自己踩在哪条线上",
+      "description": "中国法为主的通识法律。每条要点标注法律位阶、条号、版本与检索日期。本内容为知识整理，不构成法律意见。",
+      "from": null,
+      "pathFrom": null,
+      "planFrom": null
+    },
+    {
+      "id": "literature",
+      "name": "文学",
+      "shortName": "文学",
+      "emoji": "📖",
+      "category": "thinking",
+      "color": "#EF4444",
+      "tagline": "书单、诗词精读、现当代与传统待客",
+      "description": "文学是积累型学科，不配题库。以分级书单为入口，配诗词精读、现当代与世界文学、鉴赏写作与传统待客四条线。",
+      "from": "literature",
+      "pathFrom": "literature",
+      "planFrom": "literature"
+    },
+    {
+      "id": "english",
+      "name": "英语",
+      "shortName": "英语",
+      "emoji": "🔤",
+      "category": "general",
+      "color": "#0EA5E9",
+      "tagline": "音标、词汇、语法、长难句、短篇精读五件套",
+      "description": "把英语拆成五个可练的模块：48 音标与发音要领、四级词汇与词根词缀、语法核心、长难句拆解、短篇精读与仿写。",
+      "from": "english",
+      "pathFrom": "english",
+      "planFrom": "english"
+    }
+  ],
+  "modules": {
+    "economics": [
+      {
+        "id": "eco-micro",
+        "title": "微观经济学基础",
+        "kind": "outline",
+        "src": "economics:eco-micro",
+        "goal": "掌握价格如何由供求决定，并能解释企业行为与市场结构的选择。"
+      },
+      {
+        "id": "eco-macro",
+        "title": "宏观经济核心",
+        "kind": "outline",
+        "src": "economics:eco-macro",
+        "goal": "理解经济增长、失业与通胀的机制，知道宏观政策在解决什么问题。"
+      },
+      {
+        "id": "eco-finance",
+        "title": "货币金融基础",
+        "kind": "outline",
+        "src": "economics:eco-finance",
+        "goal": "看懂货币、利率与金融体系的基本运行逻辑。"
+      },
+      {
+        "id": "eco-china",
+        "title": "中国经济与政策框架",
+        "kind": "outline",
+        "src": "economics:eco-china",
+        "goal": "把宏观原理落回中国经济的制度与政策语境。"
+      },
+      {
+        "id": "eco-philosophy",
+        "title": "经济哲学",
+        "kind": "cases",
+        "goal": "用哲学命题审视经济现象：自利、效率、公平、稀缺与契约各自的边界在哪。"
+      },
+      {
+        "id": "eco-law",
+        "title": "经济法",
+        "kind": "outline",
+        "goal": "掌握与市场主体日常经营直接相关的法条要点：合同、消费者权益、用工、税务与竞争。"
+      }
+    ],
+    "computer": [
+      {
+        "id": "cs-arch",
+        "title": "计算机体系结构",
+        "kind": "outline",
+        "src": "computer:cs-arch",
+        "goal": "看懂一台计算机从加电到执行指令的完整链路。"
+      },
+      {
+        "id": "cs-dsa",
+        "title": "数据结构与算法",
+        "kind": "outline",
+        "src": "computer:cs-dsa",
+        "goal": "能用复杂度与常用结构解决真实问题，而不是只会背定义。"
+      },
+      {
+        "id": "cs-os",
+        "title": "操作系统",
+        "kind": "outline",
+        "src": "computer:cs-os",
+        "goal": "理解进程、内存、文件与并发，解释程序为什么会卡住或崩溃。"
+      },
+      {
+        "id": "cs-net",
+        "title": "计算机网络",
+        "kind": "outline",
+        "src": "computer:cs-net",
+        "goal": "能定位一次网络请求卡在哪一层。"
+      },
+      {
+        "id": "cs-dbse",
+        "title": "数据库与数据建模",
+        "kind": "outline",
+        "src": "computer:cs-dbse",
+        "goal": "会用关系模型、SQL 与索引把业务需求变成可靠的数据结构。"
+      }
+    ],
+    "engineering": [
+      {
+        "id": "eng-dev",
+        "title": "开发流程与版本控制",
+        "kind": "outline",
+        "goal": "建立一条从本地写代码到团队协作的完整工作流。"
+      },
+      {
+        "id": "eng-test",
+        "title": "测试",
+        "kind": "outline",
+        "goal": "知道该测什么、怎么测、测到什么程度才算够。"
+      },
+      {
+        "id": "eng-ops",
+        "title": "运维",
+        "kind": "outline",
+        "goal": "让服务稳定跑着：部署、监控、日志与故障定位。"
+      },
+      {
+        "id": "eng-script",
+        "title": "脚本与自动化",
+        "kind": "outline",
+        "goal": "用一段脚本把手工重复的活变成一条命令。"
+      },
+      {
+        "id": "eng-android",
+        "title": "Android 生态与打包",
+        "kind": "outline",
+        "goal": "从零把一个应用打成可安装的 APK 并看懂它的构成。"
+      },
+      {
+        "id": "eng-sec",
+        "title": "安全基础",
+        "kind": "outline",
+        "goal": "知道常见的攻击面与防护手段，并对密钥与权限保持敏感。"
+      }
+    ],
+    "softExamMid": [
+      {
+        "id": "mid-software-architect",
+        "title": "软件设计师",
+        "kind": "exam",
+        "goal": "掌握软件设计师的题型、时长、合格线与高频考点。"
+      },
+      {
+        "id": "mid-network-engineer",
+        "title": "网络工程师",
+        "kind": "exam",
+        "goal": "掌握网络工程师的考查范围与网络配置类高频考点。"
+      },
+      {
+        "id": "mid-tester",
+        "title": "软件评测师",
+        "kind": "exam",
+        "goal": "掌握软件评测师的测试技术考查重点与质量模型。"
+      },
+      {
+        "id": "mid-ecommerce",
+        "title": "电子商务设计师",
+        "kind": "exam",
+        "goal": "掌握电子商务设计师的考查范围与网络营销类考点。"
+      },
+      {
+        "id": "mid-embedded",
+        "title": "嵌入式系统设计师",
+        "kind": "exam",
+        "goal": "掌握嵌入式系统设计师的软硬件结合考点。"
+      },
+      {
+        "id": "mid-database",
+        "title": "数据库系统工程师",
+        "kind": "exam",
+        "goal": "掌握数据库系统工程师的数据建模与数据库考点。"
+      },
+      {
+        "id": "mid-supervisor",
+        "title": "信息系统监理师",
+        "kind": "exam",
+        "goal": "掌握信息系统监理师的监理规范与法规考点。"
+      },
+      {
+        "id": "mid-system-integration",
+        "title": "系统集成项目管理工程师",
+        "kind": "exam",
+        "goal": "掌握系统集成项目管理工程师的项目管理与法规考点。"
+      },
+      {
+        "id": "mid-security",
+        "title": "信息安全工程师",
+        "kind": "exam",
+        "goal": "掌握信息安全工程师的安全技术与法规考点。"
+      },
+      {
+        "id": "mid-system-management",
+        "title": "信息系统管理工程师",
+        "kind": "exam",
+        "goal": "掌握信息系统管理工程师的运维管理与信息化考点。"
+      },
+      {
+        "id": "mid-multimedia",
+        "title": "多媒体应用设计师",
+        "kind": "exam",
+        "goal": "掌握多媒体应用设计师的音视频与设计考点。"
+      }
+    ],
+    "softExamAdv": [
+      {
+        "id": "adv-system-analyst",
+        "title": "系统分析师",
+        "kind": "exam",
+        "goal": "掌握系统分析师的架构与规划考点及案例论文要求。"
+      },
+      {
+        "id": "adv-architect",
+        "title": "系统架构设计师",
+        "kind": "exam",
+        "goal": "掌握系统架构设计师的架构风格、质量属性与新技术考点。"
+      },
+      {
+        "id": "adv-pmo",
+        "title": "信息系统项目管理师",
+        "kind": "exam",
+        "goal": "掌握信息系统项目管理师的项目集、战略与法规考点。"
+      },
+      {
+        "id": "adv-network-planner",
+        "title": "网络规划设计师",
+        "kind": "exam",
+        "goal": "掌握网络规划设计师的网络规划与安全考点。"
+      },
+      {
+        "id": "adv-system-planning",
+        "title": "系统规划与管理师",
+        "kind": "exam",
+        "goal": "掌握系统规划与管理师的组织级管理与规划考点。"
+      }
+    ],
+    "accounting": [
+      {
+        "id": "acc-initial-practice",
+        "title": "初级会计实务：概述与借贷记账法",
+        "kind": "outline",
+        "src": "accounting:acc-basics",
+        "goal": "把借贷记账法彻底变成肌肉记忆：会计要素、科目、凭证、账簿、试算平衡与错账更正。"
+      },
+      {
+        "id": "acc-initial-law",
+        "title": "初级会计：经济法基础",
+        "kind": "outline",
+        "src": "accounting:acc-law",
+        "goal": "掌握初级经济法基础的法条要点与常见陷阱。"
+      },
+      {
+        "id": "acc-intermediate-practice",
+        "title": "中级会计实务",
+        "kind": "outline",
+        "src": "accounting:acc-assets,accounting:acc-liabilities,accounting:acc-profit",
+        "goal": "中级实务无客观题、纯主观题，重点是把资产、负债、收入费用的确认计量与分录写对。"
+      },
+      {
+        "id": "acc-intermediate-financial",
+        "title": "中级财务管理",
+        "kind": "outline",
+        "goal": "用公式卡与计算例题拿下财务管理：筹资、投资、营运与分配。"
+      },
+      {
+        "id": "acc-intermediate-law",
+        "title": "中级经济法",
+        "kind": "outline",
+        "goal": "掌握中级经济法的法条框架与案例化考法。"
+      },
+      {
+        "id": "acc-report",
+        "title": "财务报表与财务分析",
+        "kind": "outline",
+        "src": "accounting:acc-report",
+        "goal": "看得懂三张表的勾稽关系，并能用比率与杜邦分析判断一家公司的经营状态。"
+      },
+      {
+        "id": "acc-cost",
+        "title": "成本与经营决策",
+        "kind": "outline",
+        "goal": "把成本分摊、量本利分析与经营决策连成一条线。"
+      },
+      {
+        "id": "acc-practice",
+        "title": "分录与实务案例",
+        "kind": "cases",
+        "goal": "用真实业务场景练分录，从题目回到账务处理本身。"
+      }
+    ],
+    "cpa": [
+      {
+        "id": "cpa-acc",
+        "title": "会计",
+        "kind": "exam",
+        "src": "cpa:cpa-acc",
+        "goal": "CPA 会计的地基：确认计量、收入与金融资产等高频考点。"
+      },
+      {
+        "id": "cpa-audit",
+        "title": "审计",
+        "kind": "exam",
+        "src": "cpa:cpa-audit",
+        "goal": "审计的风险导向框架、证据与审计报告是主线。"
+      },
+      {
+        "id": "cpa-fin",
+        "title": "财务成本管理",
+        "kind": "exam",
+        "src": "cpa:cpa-fin",
+        "goal": "估值、资本成本与投资决策构成财管主干。"
+      },
+      {
+        "id": "cpa-law",
+        "title": "经济法",
+        "kind": "exam",
+        "src": "cpa:cpa-law",
+        "goal": "民商事实体法与证券法的框架是经济法主干。"
+      },
+      {
+        "id": "cpa-tax",
+        "title": "税法",
+        "kind": "exam",
+        "src": "cpa:cpa-tax",
+        "goal": "各税种的要素与计算逻辑是税法主干。"
+      },
+      {
+        "id": "cpa-strategy",
+        "title": "公司战略与风险管理",
+        "kind": "exam",
+        "src": "cpa:cpa-strategy",
+        "goal": "战略分析框架与风险管理工具是本科主线。"
+      }
+    ],
+    "philosophy": [
+      {
+        "id": "phi-west",
+        "title": "西方哲学",
+        "kind": "outline",
+        "goal": "从古希腊到分析哲学，抓住每个问题在追问什么。"
+      },
+      {
+        "id": "phi-china",
+        "title": "中国哲学",
+        "kind": "outline",
+        "goal": "儒道释与宋明理学的核心命题与它们对中国人日常行为的塑造。"
+      },
+      {
+        "id": "phi-life-mind",
+        "title": "人生与人心",
+        "kind": "cases",
+        "goal": "以《人生与人心》课程与著作的观点立论，讲清自我认知、孤独、朋友、学习、生存与情绪六个主题。"
+      },
+      {
+        "id": "phi-cases",
+        "title": "生活决策场景库",
+        "kind": "cases",
+        "goal": "把哲学落成可执行的动作：情境 → 诊断 → 建议，覆盖自我、情绪、关系、金钱工作、伦理抉择与终极关怀。"
+      },
+      {
+        "id": "phi-conduct",
+        "title": "处世与沟通",
+        "kind": "scripts",
+        "goal": "把待人接物写成能直接照着说的话术卡，含原则、原话与反面示范。"
+      }
+    ],
+    "law": [
+      {
+        "id": "law-basics",
+        "title": "法的基本原理",
+        "kind": "outline",
+        "goal": "法律位阶、效力层级与法源的基本框架。"
+      },
+      {
+        "id": "law-constitution",
+        "title": "宪法与国家机构",
+        "kind": "outline",
+        "goal": "宪法的基本原则与国家机构的职权划分。"
+      },
+      {
+        "id": "law-civil-general",
+        "title": "民法总则",
+        "kind": "outline",
+        "goal": "民事主体、民事法律行为、代理与诉讼时效的总纲。"
+      },
+      {
+        "id": "law-contract",
+        "title": "合同",
+        "kind": "outline",
+        "goal": "合同的订立效力、履行、违约与几类典型合同的特殊规则。"
+      },
+      {
+        "id": "law-property",
+        "title": "物权",
+        "kind": "outline",
+        "goal": "所有权、用益物权、担保物权与不动产登记规则。"
+      },
+      {
+        "id": "law-tort",
+        "title": "侵权责任",
+        "kind": "outline",
+        "goal": "过错责任、无过错责任与侵权责任的特别规定。"
+      },
+      {
+        "id": "law-marriage",
+        "title": "婚姻家庭",
+        "kind": "outline",
+        "goal": "结婚离婚、家庭关系与夫妻财产制度。"
+      },
+      {
+        "id": "law-succession",
+        "title": "继承",
+        "kind": "outline",
+        "goal": "法定继承、遗嘱、遗赠与遗产处理。"
+      },
+      {
+        "id": "law-labor",
+        "title": "劳动与社保",
+        "kind": "outline",
+        "goal": "劳动合同、试用期、工伤、休假与社保的法定义务。"
+      },
+      {
+        "id": "law-company",
+        "title": "公司与公司法",
+        "kind": "outline",
+        "goal": "公司设立、组织机构、董监高责任与解散清算。"
+      },
+      {
+        "id": "law-consumer",
+        "title": "消费者权益保护",
+        "kind": "outline",
+        "goal": "消费者的八项权利、七日无理由退货与格式条款限制。"
+      },
+      {
+        "id": "law-dispute",
+        "title": "民事诉讼与仲裁",
+        "kind": "outline",
+        "goal": "管辖、证据、审限与仲裁的流程骨架。"
+      },
+      {
+        "id": "law-criminal",
+        "title": "刑法概览",
+        "kind": "outline",
+        "goal": "犯罪构成、正当防卫与常见罪名的边界。"
+      }
+    ],
+    "literature": [
+      {
+        "id": "lit-booklist",
+        "title": "分级书单",
+        "kind": "booklist",
+        "goal": "入门、进阶、拓展三层书单，每本含作者、摘要、核心看点、书评要点与名句出处。"
+      },
+      {
+        "id": "lit-poetry",
+        "title": "诗词精读",
+        "kind": "outline",
+        "src": "literature:lit-china-ancient",
+        "goal": "按朝代与诗人读进去，先读文学史背景，再读选本，最后补平仄音韵。"
+      },
+      {
+        "id": "lit-modern-world",
+        "title": "现当代与世界文学",
+        "kind": "outline",
+        "src": "literature:lit-china-modern,literature:lit-world",
+        "goal": "看清中国现当代文学的关切与世界文学的谱系。"
+      },
+      {
+        "id": "lit-criticism",
+        "title": "文学鉴赏与写作",
+        "kind": "outline",
+        "src": "literature:lit-theory,literature:lit-criticism",
+        "goal": "建立能用的文学判断力，并落到自己的表达上。"
+      },
+      {
+        "id": "lit-hospitality",
+        "title": "传统待客",
+        "kind": "scripts",
+        "goal": "从杜甫待客这样的古典素材里，读出中国人自己的待客之道。"
+      }
+    ],
+    "english": [
+      {
+        "id": "eng-phonetics",
+        "title": "音标与发音",
+        "kind": "phonetics",
+        "src": "english:eng-phonetics",
+        "goal": "48 个国际音标全覆盖，每条含发音要领、口型提示与例词。"
+      },
+      {
+        "id": "eng-vocabulary",
+        "title": "词汇体系",
+        "kind": "vocab",
+        "src": "english:eng-vocabulary",
+        "goal": "按等级阶梯与词根词缀重组词汇，记的是词群不是单词。"
+      },
+      {
+        "id": "eng-grammar",
+        "title": "语法核心",
+        "kind": "outline",
+        "src": "english:eng-grammar",
+        "goal": "把语法拆成可套用的规则，遇到长句不慌。"
+      },
+      {
+        "id": "eng-reading",
+        "title": "长难句拆解",
+        "kind": "outline",
+        "src": "english:eng-reading",
+        "goal": "找主干、修饰归位、语序还原，一步步把长句拆开。"
+      },
+      {
+        "id": "eng-writing",
+        "title": "短篇精读与写作",
+        "kind": "outline",
+        "src": "english:eng-writing",
+        "goal": "以短篇为载体练生词、逐句译、理解与仿写。"
+      }
+    ]
+  },
+  "pointMove": {
+    "cs-se-vcs": "eng-dev",
+    "cs-se-pattern": "eng-dev",
+    "cs-se-test": "eng-test"
+  },
+  "chapterToModules": {
+    "softExam": {
+      "se-ch1-info": [
+        "mid-database",
+        "mid-system-management"
+      ],
+      "se-ch2-tech": [
+        "mid-software-architect",
+        "mid-network-engineer",
+        "mid-tester",
+        "mid-embedded",
+        "mid-multimedia",
+        "mid-ecommerce"
+      ],
+      "se-ch3-pm": [
+        "mid-system-integration",
+        "mid-supervisor"
+      ],
+      "se-ch4-law": [
+        "mid-system-integration",
+        "mid-supervisor",
+        "mid-security"
+      ],
+      "se-ch5-opm": [
+        "mid-system-management",
+        "mid-system-integration"
+      ],
+      "se-ch6-exam": [
+        "mid-software-architect"
+      ]
+    },
+    "computer": {
+      "cs-dbse": [
+        "cs-dbse",
+        "eng-dev",
+        "eng-test"
+      ]
+    }
+  },
+  "pointAssign": {
+    "se-ch1-info-concept": "mid-software-architect",
+    "se-ch1-info-lifecycle": "mid-software-architect",
+    "se-ch1-info-six-elements": "mid-software-architect",
+    "se-ch1-info-emerging": "mid-software-architect",
+    "se-ch1-info-strategy": "mid-system-management",
+    "se-ch1-info-knowledge": "mid-database",
+    "se-ch2-tech-network": "mid-network-engineer",
+    "se-ch2-tech-storage": "mid-database",
+    "se-ch2-tech-warehouse": "mid-database",
+    "se-ch2-tech-architecture": "mid-software-architect",
+    "se-ch2-tech-software": "mid-software-architect",
+    "se-ch2-tech-security": "mid-security",
+    "se-ch3-pm-character": "adv-pmo",
+    "se-ch3-pm-lifecycle": "adv-pmo",
+    "se-ch3-pm-domains": "adv-pmo",
+    "se-ch3-pm-integrate": "adv-pmo",
+    "se-ch3-pm-scope-schedule": "adv-system-planning",
+    "se-ch3-pm-cost-quality": "adv-system-planning",
+    "se-ch3-pm-risk-procure": "adv-system-planning",
+    "se-ch4-law-copyright": "adv-system-analyst",
+    "se-ch4-law-bidding": "adv-pmo",
+    "se-ch4-law-labor": "adv-pmo",
+    "se-ch4-law-standard": "adv-pmo",
+    "se-ch4-law-itss": "adv-pmo",
+    "se-ch4-law-cmmi": "adv-network-planner",
+    "se-ch4-law-supervision": "adv-network-planner",
+    "se-ch5-opm-overview": "adv-pmo",
+    "se-ch5-opm-strategy": "adv-pmo",
+    "se-ch5-opm-portfolio": "adv-pmo",
+    "se-ch5-opm-pmo": "adv-pmo",
+    "se-ch5-opm-pm-role": "adv-system-planning",
+    "se-ch5-opm-stakeholder": "adv-network-planner",
+    "se-ch6-exam-case": "adv-system-analyst",
+    "se-ch6-exam-paper": "adv-system-analyst",
+    "se-ch6-exam-schedule": "adv-architect",
+    "se-ch6-exam-ev": "adv-architect",
+    "se-ch6-exam-pitfalls": "adv-system-analyst"
+  }
+}

@@ -20,6 +20,7 @@ import {
   SectionTitle,
   StatTile,
 } from '@/components/ui';
+import { QueuePanel } from '@/components/queue-panel';
 import { getSubject, subjects } from '@/content';
 import type { PlanTask, Subject } from '@/content';
 import { usePalette } from '@/hooks/use-palette';
@@ -33,6 +34,8 @@ import {
   toDateKey,
   WEEKDAY_CN,
 } from '@/lib/date';
+import { useLibrary } from '@/store/library';
+import type { QueueItem, QueueKind } from '@/store/library';
 import { useProgress } from '@/store/progress';
 import { fontSize, radius, spacing } from '@/theme';
 
@@ -147,6 +150,8 @@ export default function PlanScreen() {
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
   const [expandedWeek, setExpandedWeek] = useState<number | null>(null);
   const [minuteTarget, setMinuteTarget] = useState<PlanItem | null>(null);
+  /** 计划模式 / 我的队列模式 */
+  const [mode, setMode] = useState<'plan' | 'queue'>('plan');
 
   /**
    * 首帧用计划起始日的本地午夜，挂载后再换成真实时间。
@@ -199,6 +204,29 @@ export default function PlanScreen() {
 
   return (
     <Screen bottomInset={16}>
+      {/* 模式切换：28 天计划 / 我的队列 */}
+      <View style={styles.segment}>
+        {(['plan', 'queue'] as const).map((key) => (
+          <Pressable
+            key={key}
+            onPress={() => setMode(key)}
+            style={[
+              styles.segmentItem,
+              { backgroundColor: mode === key ? palette.primary : 'transparent' },
+            ]}>
+            <Text
+              style={[
+                styles.segmentText,
+                { color: mode === key ? palette.surface : palette.textSecondary },
+              ]}>
+              {key === 'plan' ? '28 天计划' : '我的队列'}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {mode === 'plan' ? (
+        <>
       {/* 顶部：计划进度 */}
       <Card style={[styles.hero, { backgroundColor: palette.primarySoft }]}>
         <View style={styles.heroTop}>
@@ -572,6 +600,10 @@ export default function PlanScreen() {
           </View>
         </View>
       </Modal>
+        </>
+      ) : (
+        <QueuePanel />
+      )}
     </Screen>
   );
 }
@@ -582,6 +614,19 @@ export default function PlanScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  segment: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    padding: 4,
+    borderRadius: radius.pill,
+  },
+  segmentItem: {
+    flex: 1,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+  },
+  segmentText: { fontSize: fontSize.small, fontWeight: '700' },
   hero: { marginTop: spacing.sm },
   heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   heroEyebrow: { fontSize: fontSize.caption, fontWeight: '600', letterSpacing: 1 },

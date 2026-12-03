@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   Button,
   Card,
+  Chip,
   EmptyState,
   IconCircle,
   ProgressBar,
@@ -13,7 +14,7 @@ import {
   SectionTitle,
   StatTile,
 } from '@/components/ui';
-import { countPoints, subjects } from '@/content';
+import { CATEGORY_META, CATEGORY_ORDER, countUnits, subjects } from '@/content';
 import { usePalette } from '@/hooks/use-palette';
 import { addDays, pad2, streakOf, toDateKey, WEEKDAY_CN } from '@/lib/date';
 import { useProgress } from '@/store/progress';
@@ -32,12 +33,12 @@ export default function StatsScreen() {
   const palette = usePalette();
   const { state } = useProgress();
 
-  const totalPointsAll = subjects.reduce((sum, s) => sum + countPoints(s), 0);
+  const totalPointsAll = subjects.reduce((sum, s) => sum + countUnits(s), 0);
   const mastered = subjects.reduce(
     (sum, subject) =>
       sum +
-      subject.chapters.reduce(
-        (inner, chapter) => inner + chapter.points.filter((p) => state.points[p.id]).length,
+      subject.modules.reduce(
+        (inner, m) => inner + m.units.filter((u) => state.units[u.id]).length,
         0
       ),
     0
@@ -81,6 +82,33 @@ export default function StatsScreen() {
   const maxMinutes = Math.max(1, ...weekData.map((day) => day.minutes));
   const weekTotal = weekData.reduce((sum, day) => sum + day.minutes, 0);
 
+  /** 四类分组聚合 —— 通识 / 工具与工程 / 思想与生活 / 考证 */
+  const categoryStats = useMemo(
+    () =>
+      CATEGORY_ORDER.map((key) => {
+        const list = subjects.filter((subject) => subject.category === key);
+        const total = list.reduce((sum, subject) => sum + countUnits(subject), 0);
+        const done = list.reduce(
+          (sum, subject) =>
+            sum +
+            subject.modules.reduce(
+              (inner, m) => inner + m.units.filter((u) => state.units[u.id]).length,
+              0
+            ),
+          0
+        );
+        return {
+          key,
+          meta: CATEGORY_META[key],
+          subjects: list,
+          total,
+          done,
+          pct: total === 0 ? 0 : Math.round((done / total) * 100),
+        };
+      }),
+    [state.units]
+  );
+
   /** 错题最多的学科 */
   const wrongSubjects = useMemo(
     () =>
@@ -106,7 +134,7 @@ export default function StatsScreen() {
         <View style={styles.statRow}>
           <StatTile
             value={`${mastered}/${totalPointsAll}`}
-            label="知识点掌握"
+            label="单元掌握"
             tone="primary"
           />
           <StatTile value={totalMinutes} label="累计学习分钟" tone="success" />
@@ -126,12 +154,52 @@ export default function StatsScreen() {
         </View>
       </Card>
 
+      {/* 四类分组聚合 */}
+      <SectionTitle title="按四类分组看进度" subtitle="通识 / 工具与工程 / 思想与生活 / 考证" />
+      {categoryStats.map((cat) => (
+        <Card key={cat.key} style={styles.categoryCard}>
+          <View style={styles.categoryHead}>
+            <IconCircle emoji={cat.meta.icon} color={palette.primary} size={36} />
+            <View style={styles.categoryMain}>
+              <Text style={[styles.categoryName, { color: palette.text }]}>
+                {cat.meta.label}
+              </Text>
+              <Text
+                style={[styles.categoryDesc, { color: palette.textSecondary }]}
+                numberOfLines={2}>
+                {cat.meta.desc}
+              </Text>
+            </View>
+            <Text style={[styles.categoryPct, { color: palette.primary }]}>{cat.pct}%</Text>
+          </View>
+          <View style={styles.categoryBar}>
+            <ProgressBar
+              value={cat.total === 0 ? 0 : cat.done / cat.total}
+              color={palette.primary}
+              height={6}
+            />
+          </View>
+          <Text style={[styles.categoryMeta, { color: palette.textMuted }]}>
+            {cat.subjects.length} 个学科 · {cat.done}/{cat.total} 个单元已掌握
+          </Text>
+          <View style={styles.categoryChips}>
+            {cat.subjects.map((subject) => (
+              <Chip
+                key={subject.id}
+                label={subject.emoji + ' ' + subject.shortName}
+                color={subject.color}
+              />
+            ))}
+          </View>
+        </Card>
+      ))}
+
       {/* 分学科进度 */}
       <SectionTitle title="各学科进度" subtitle="按学科拆开看掌握情况" />
       {subjects.map((subject) => {
-        const total = countPoints(subject);
-        const done = subject.chapters.reduce(
-          (sum, chapter) => sum + chapter.points.filter((p) => state.points[p.id]).length,
+        const total = countUnits(subject);
+        const done = subject.modules.reduce(
+          (sum, m) => sum + m.units.filter((u) => state.units[u.id]).length,
           0
         );
         const pct = total === 0 ? 0 : Math.round((done / total) * 100);
@@ -253,6 +321,20 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: fontSize.small, lineHeight: 20 },
   statCard: { marginTop: spacing.lg, gap: spacing.xl },
   statRow: { flexDirection: 'row', gap: spacing.md },
+  categoryCard: { marginBottom: spacing.md, paddingVertical: spacing.md },
+  categoryHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  categoryMain: { flex: 1, gap: 2 },
+  categoryName: { fontSize: fontSize.body, fontWeight: '700' },
+  categoryDesc: { fontSize: fontSize.caption, lineHeight: 17 },
+  categoryPct: { fontSize: fontSize.body, fontWeight: '800' },
+  categoryBar: { marginTop: spacing.md },
+  categoryMeta: { fontSize: fontSize.caption, marginTop: spacing.sm },
+  categoryChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
   subjectCard: { marginBottom: spacing.md, paddingVertical: spacing.md },
   subjectRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   subjectMain: { flex: 1, gap: spacing.sm },

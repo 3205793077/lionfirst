@@ -45,3 +45,6 @@ example
 # 本地产物
 shots/
 *.log
+
+# 内容编译产物（内容源在 content-src/，产物不入库）
+src/content/generated/
