@@ -17,11 +17,11 @@ NDK_VERSION="27.1.12297006"
 BUILD_TOOLS="36.0.0"
 PLATFORM="android-36"
 
-echo "==> 1/4 JDK 17"
+echo "==> 1/4 JDK 17 (Amazon Corretto)"
 if [ ! -x "$JDK_HOME/bin/javac" ]; then
   mkdir -p "$JDK_HOME"
   TMP_TGZ="/tmp/jdk17.tar.gz"
-  curl -fsSL -o "$TMP_TGZ" "https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse"
+  curl -fsSL -o "$TMP_TGZ" "https://corretto.aws/downloads/latest/amazon-corretto-17-x64-linux-jdk.tar.gz"
   tar -xzf "$TMP_TGZ" -C "$JDK_HOME" --strip-components=1
   rm -f "$TMP_TGZ"
 fi
