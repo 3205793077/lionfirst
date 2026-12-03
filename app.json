@@ -15,6 +15,7 @@
     },
     "android": {
       "package": "com.zhixing.studyhub",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#4F46E5",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
