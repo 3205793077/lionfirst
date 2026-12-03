@@ -22,32 +22,165 @@ function stripFence(text: string): string {
   return text;
 }
 
-/** 渲染一段正文：普通段落或代码块 */
-export function UnitBody({ body, color }: { body?: string[]; color?: string }) {
+type InlineSpan = { text: string; bold?: boolean; code?: boolean };
+
+/**
+ * 解析行内 Markdown：**加粗** 与 `代码`。
+ *
+ * 内容源里这两个标记用得很密（长文、话术卡、速查表都是），
+ * 不解析的话用户会看到满屏星号和反引号。
+ *
+ * 只认 `**加粗**` 与 `行内代码`，不认单星号斜体 ——
+ * 因为公式里出现单个乘号很常见，误判成斜体反而更糟。
+ */
+function parseInline(text: string): InlineSpan[] {
+  const spans: InlineSpan[] = [];
+  const re = /(\*\*[^*\n]+\*\*|`[^`\n]+`)/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) spans.push({ text: text.slice(last, m.index) });
+    const token = m[0];
+    if (token.startsWith('**')) {
+      spans.push({ text: token.slice(2, -2), bold: true });
+    } else {
+      spans.push({ text: token.slice(1, -1), code: true });
+    }
+    last = m.index + token.length;
+  }
+  if (last < text.length) spans.push({ text: text.slice(last) });
+  return spans;
+}
+
+/** 整行只有一组加粗 —— 当成小标题渲染 */
+function isSubheading(line: string): boolean {
+  return /^\*\*[^*\n]+\*\*$/.test(line.trim());
+}
+
+/** 整块是不是 Markdown 表格 */
+function isTableBlock(text: string): boolean {
+  const lines = text.trim().split('\n');
+  return lines.length >= 2 && lines.every((l) => l.trim().startsWith('|'));
+}
+
+function parseTable(text: string): { header: string[]; rows: string[][] } {
+  const lines = text
+    .trim()
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+  const cells = (line: string) =>
+    line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((s) => s.trim());
+  const header = cells(lines[0]);
+  const rows = lines
+    .slice(1)
+    .filter((l) => !/^[\s|:-]+$/.test(l))
+    .map(cells);
+  return { header, rows };
+}
+function InlineText({ text }: { text: string }) {
   const palette = usePalette();
-  if (!body || body.length === 0) return null;
+  const spans = parseInline(text);
+  if (spans.length === 0) return null;
   return (
-    <View style={styles.body}>
-      {body.map((para, i) =>
-        isCodeBlock(para) ? (
-          <ScrollView
-            key={`code-${i}`}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={[styles.codeBox, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}>
-            <Text style={[styles.codeText, { color: palette.text }]} selectable>
-              {stripFence(para)}
-            </Text>
-          </ScrollView>
-        ) : (
-          <Text key={`p-${i}`} style={[styles.paragraph, { color: palette.text }]} selectable>
-            {para}
+    <>
+      {spans.map((span, i) => (
+        <Text
+          key={i}
+          style={[
+            span.bold && styles.bold,
+            span.code && styles.inlineCode,
+            span.code ? { color: palette.textSecondary } : null,
+          ]}>
+          {span.text}
+        </Text>
+      ))}
+    </>
+  );
+}
+
+function TableBlock({ text, color }: { text: string; color: string }) {
+  const palette = usePalette();
+  const { header, rows } = parseTable(text);
+  const cols = Math.max(1, header.length);
+  return (
+    <View style={[styles.table, { borderColor: palette.border }]}>
+      <View style={[styles.tableRow, { backgroundColor: palette.surfaceAlt }]}>
+        {header.map((cell, i) => (
+          <Text key={i} style={[styles.tableCell, styles.tableHeader, { color }]}>
+            {cell}
           </Text>
-        )
-      )}
+        ))}
+      </View>
+      {rows.map((row, ri) => (
+        <View
+          key={ri}
+          style={[styles.tableRow, styles.tableRowBorder, { borderTopColor: palette.border }]}>
+          {Array.from({ length: cols }).map((_, ci) => (
+            <Text key={ci} style={[styles.tableCell, { color: palette.textSecondary }]}>
+              {row[ci] ?? ''}
+            </Text>
+          ))}
+        </View>
+      ))}
     </View>
   );
 }
+
+/** 渲染一段正文：普通段落、代码块或表格 */
+export function UnitBody({ body, color }: { body?: string[]; color?: string }) {
+  const palette = usePalette();
+  if (!body || body.length === 0) return null;
+  const textColor = color ?? palette.text;
+  return (
+    <View style={styles.body}>
+      {body.map((para, i) => {
+        if (isCodeBlock(para)) {
+          return (
+            <ScrollView
+              key={`code-${i}`}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={[
+                styles.codeBox,
+                { backgroundColor: palette.surfaceAlt, borderColor: palette.border },
+              ]}>
+              <Text style={[styles.codeText, { color: palette.text }]} selectable>
+                {stripFence(para)}
+              </Text>
+            </ScrollView>
+          );
+        }
+        if (isTableBlock(para)) {
+          return <TableBlock key={`table-${i}`} text={para} color={textColor} />;
+        }
+        const lines = para.split('\n').filter((l) => l.trim().length > 0);
+        return (
+          <View key={`p-${i}`} style={styles.block}>
+            {lines.map((line, li) =>
+              isSubheading(line) ? (
+                <Text
+                  key={li}
+                  style={[styles.subheading, { color: textColor }]}
+                  selectable>
+                  {line.trim().replace(/^\*\*|\*\*$/g, '')}
+                </Text>
+              ) : (
+                <Text
+                  key={li}
+                  style={[styles.paragraph, { color: textColor }]}
+                  selectable>
+                  <InlineText text={line} />
+                </Text>
+              )
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 
 function SectionLabel({ icon, title }: { icon: string; title: string }) {
   const palette = usePalette();
@@ -287,6 +420,30 @@ const styles = StyleSheet.create({
   },
   codeText: { fontSize: fontSize.small, lineHeight: 21, fontFamily: 'monospace' },
   block: { gap: spacing.sm },
+  subheading: {
+    fontSize: fontSize.body,
+    fontWeight: '800',
+    lineHeight: 24,
+    marginTop: spacing.sm,
+  },
+  bold: { fontWeight: '800' },
+  inlineCode: { fontFamily: 'monospace', fontSize: fontSize.small },
+  table: {
+    borderWidth: 1,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    marginTop: spacing.xs,
+  },
+  tableRow: { flexDirection: 'row' },
+  tableRowBorder: { borderTopWidth: StyleSheet.hairlineWidth },
+  tableCell: {
+    flex: 1,
+    fontSize: fontSize.caption,
+    lineHeight: 17,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.xs,
+  },
+  tableHeader: { fontWeight: '700' },
   sectionLabel: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   sectionLabelText: { fontSize: fontSize.caption, fontWeight: '700' },
   exCard: {
