@@ -127,6 +127,18 @@ npx eas-cli@latest build --platform ios
 cd android && ./gradlew assembleRelease --init-script ../scripts/gradle-mirrors.init.gradle
 ~~~
 
+**Gradle 发行包下载失败时怎么办。** `gradlew` 自带的 Java 下载器在部分网络环境下会被 TLS 直接掐断，报 `SSLHandshakeException: Remote host terminated the handshake` —— 但同一地址用 `curl` 是正常的。所以手动放进 wrapper 缓存即可：
+
+~~~bash
+cd android && ./gradlew --version || true   # 先让 wrapper 建出带 hash 的缓存目录
+DIST=$(find ~/.gradle/wrapper/dists/gradle-<版本>-bin -mindepth 1 -maxdepth 1 -type d | head -1)
+curl -L -o $DIST/gradle-<版本>-bin.zip \
+  https://mirrors.cloud.tencent.com/gradle/gradle-<版本>-bin.zip
+touch $DIST/gradle-<版本>-bin.zip.ok
+~~~
+
+> `scripts/build-apk-local.sh` 已经把这一步自动化了（预置发行包 → 应用低内存参数 → 构建 → 产物拷回交付目录）。它还会把工程复制到**本地盘**再构建，避开下面说的 NFS 假死问题。
+
 ### 方式二·补：内存受限的机器（2~4GB）怎么打
 
 RN 0.88 的 release 构建要现场编译 React Native 的原生 C++ 代码（Fabric 组件、TurboModule spec），内存不够会直接 OOM。仓库里备好了一整套调优参数，一条命令打包：

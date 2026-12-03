@@ -40,8 +40,27 @@ echo "==> 应用低内存构建参数"
 cp scripts/android-low-memory.properties android/gradle.properties
 echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
-echo "==> 开始 assembleRelease"
+echo "==> 预置 Gradle 发行包"
+# gradlew 自带的 Java 下载器在本机会被 TLS 掐断（SSLHandshakeException: Remote host terminated the handshake），
+# 而 curl 正常。所以先让 wrapper 建出缓存目录，再用 curl 把发行包放进去并打 .ok 标记。
+GRADLE_VERSION="${GRADLE_VERSION:-9.4.1}"
+GRADLE_MIRROR="${GRADLE_MIRROR:-https://mirrors.cloud.tencent.com/gradle}"
 cd android
+./gradlew --version > /dev/null 2>&1 || true
+DIST_BASE="$GRADLE_USER_HOME/wrapper/dists/gradle-${GRADLE_VERSION}-bin"
+HASH_DIR="$(find "$DIST_BASE" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1)"
+if [ -n "$HASH_DIR" ]; then
+  ZIP="$HASH_DIR/gradle-${GRADLE_VERSION}-bin.zip"
+  if [ ! -f "$ZIP.ok" ]; then
+    echo "    从 $GRADLE_MIRROR 下载 gradle-${GRADLE_VERSION}-bin.zip"
+    curl -fsSL -o "$ZIP" "$GRADLE_MIRROR/gradle-${GRADLE_VERSION}-bin.zip"
+    touch "$ZIP.ok"
+  fi
+else
+  echo "    找不到 wrapper 缓存目录，跳过预置" >&2
+fi
+
+echo "==> 开始 assembleRelease"
 ./gradlew assembleRelease --no-daemon --init-script ../scripts/gradle-mirrors.init.gradle
 
 APK="app/build/outputs/apk/release/app-release.apk"
