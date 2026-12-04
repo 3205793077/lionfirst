@@ -29,7 +29,11 @@ jobs:
           set -euo pipefail
 
           shopt -s nullglob
-          assets=( releases/*.apk )
+          # 只挂与本标签同名的 APK，避免 v1/v2 的包混进同一个 Release
+          assets=( releases/*"${TAG}"*.apk )
+          if [ ${#assets[@]} -eq 0 ]; then
+            assets=( releases/*.apk )
+          fi
           if [ ${#assets[@]} -eq 0 ]; then
             echo "没有找到 APK，跳过 Release" >&2
             exit 0
